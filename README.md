@@ -438,7 +438,7 @@ in `docs/lab2/performance/`.
   summaries, database verification, performance interpretation
   and graphs.
 - [Lab 1 design report](docs/BazarBookstore_Lab1_Report.pdf)
-- [Lab 2 design report](docs/BazarBookstore_Lab2_Report.pdf)
+- [Lab 2 design report](docs/BazarBookstore_Part2_Report.pdf)
 - [Performance interpretation](docs/lab2/performance/performance-interpretation.txt)
 - [Performance statistical summary](docs/lab2/performance/summary.csv)
 - [Cache coordination summary](docs/lab2/performance/coordination-summary.csv)
