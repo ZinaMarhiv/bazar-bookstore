@@ -2,24 +2,28 @@ name: bazar-bookstore
 
 services:
 
-  # First catalog replica.
+  # Primary catalog replica coordinates all writes.
   catalog-1:
     build: ./catalog-service
     environment:
       PORT: "3001"
       REPLICA_ID: "catalog-1"
+      REPLICA_ROLE: "primary"
+      PEER_URL: http://catalog-2:3001
     volumes:
       - ./replica-data/catalog-1:/app/data
 
-  # Second catalog replica using the same source code.
+  # Secondary catalog replica receives synchronized writes.
   catalog-2:
     build: ./catalog-service
     environment:
       PORT: "3001"
       REPLICA_ID: "catalog-2"
+      REPLICA_ROLE: "secondary"
+      PRIMARY_URL: http://catalog-1:3001
     volumes:
       - ./replica-data/catalog-2:/app/data
-
+      
   # First order replica.
   order-1:
     build: ./order-service

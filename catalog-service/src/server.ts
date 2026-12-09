@@ -1,21 +1,32 @@
 import express from "express";
+
 import {
   CatalogError,
   readCatalog,
-  updateBook
+  updateBook,
+  applyReplicaUpdate
 } from "./catalog.js";
 
+import {
+  replicaId,
+  replicaRole,
+  isPrimary,
+  readFromPrimary,
+  ReplicationError
+} from "./replication.js";
+import type { Book } from "./catalog.js";
 const app = express();
 
 
 const port = Number(process.env.PORT) || 3001;
-const replicaId = process.env.REPLICA_ID || "catalog-1";
+
 app.use(express.json());
 
 app.get("/health", (_req, res) => {
   res.json({
     service: "catalog",
     replica: replicaId,
+    role: replicaRole,
     status: "ok"
   });
 });
@@ -43,27 +54,69 @@ app.get("/search/:topic", async (req, res) => {
 });
 
 app.get("/info/:id", async (req, res) => {
+
   const id = Number(req.params.id);
 
   if (!Number.isSafeInteger(id) || id <= 0) {
-    res.status(400).json({ error: "Book ID must be a positive integer" });
+
+    res.status(400).json({
+      error: "Book ID must be a positive integer"
+    });
+
     return;
   }
 
   try {
-    const books = await readCatalog();
-    const book = books.find((item) => item.id === id);
 
-    if (!book) {
-      res.status(404).json({ error: "Book not found" });
+    // Until frontend cache coordination is implemented,
+    // use the primary for authoritative secondary lookups.
+    if (!isPrimary) {
+
+      const book = await readFromPrimary(id);
+
+      res.json(book);
+
       return;
     }
 
-    console.log("Book information:", book);
+    const books = await readCatalog();
+
+    const book = books.find(
+      (item) => item.id === id
+    );
+
+    if (!book) {
+
+      res.status(404).json({
+        error: "Book not found"
+      });
+
+      return;
+    }
+
+    console.log(`[${replicaId}] Book information:`, book);
+
     res.json(book);
+
   } catch (error) {
+
+    if (
+      error instanceof CatalogError ||
+      error instanceof ReplicationError
+    ) {
+
+      res.status(error.status).json({
+        error: error.message
+      });
+
+      return;
+    }
+
     console.error("Failed to read book:", error);
-    res.status(500).json({ error: "Unable to read catalog" });
+
+    res.status(500).json({
+      error: "Unable to read catalog"
+    });
   }
 });
 
@@ -123,7 +176,10 @@ app.put("/update/:id", async (req, res) => {
     console.log("Updated book:", book);
     res.json(book);
   } catch (error) {
-    if (error instanceof CatalogError) {
+    if (
+  error instanceof CatalogError ||
+  error instanceof ReplicationError
+) {
       res.status(error.status).json({ error: error.message });
       return;
     }
@@ -132,7 +188,73 @@ app.put("/update/:id", async (req, res) => {
     res.status(500).json({ error: "Unable to update catalog" });
   }
 });
+// Internal REST endpoint used by the primary to synchronize
+// the secondary's local database.
+app.put("/internal/replicate/:id", async (req, res) => {
 
+  if (isPrimary) {
+
+    res.status(403).json({
+      error: "Replication endpoint is secondary-only"
+    });
+
+    return;
+  }
+
+  const id = Number(req.params.id);
+
+  const book = req.body as Book;
+
+  // Validate the replicated state before writing it.
+  if (
+    !Number.isSafeInteger(id) ||
+    id <= 0 ||
+    !book ||
+    book.id !== id ||
+    typeof book.title !== "string" ||
+    typeof book.topic !== "string" ||
+    !Number.isSafeInteger(book.quantity) ||
+    book.quantity < 0 ||
+    typeof book.price !== "number" ||
+    !Number.isFinite(book.price) ||
+    book.price < 0
+  ) {
+
+    res.status(400).json({
+      error: "Invalid replicated book state"
+    });
+
+    return;
+  }
+
+  try {
+
+    const updatedBook = await applyReplicaUpdate(book);
+
+    console.log(
+      `[${replicaId}] Applied replicated update for book ${id}`
+    );
+
+    res.status(200).json(updatedBook);
+
+  } catch (error) {
+
+    if (error instanceof CatalogError) {
+
+      res.status(error.status).json({
+        error: error.message
+      });
+
+      return;
+    }
+
+    console.error("Replica update failed:", error);
+
+    res.status(500).json({
+      error: "Unable to apply replicated update"
+    });
+  }
+});
 app.listen(port, "0.0.0.0", () => {
   console.log(`[${replicaId}] Catalog service listening on port ${port}`);
 });
