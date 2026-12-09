@@ -1,0 +1,137 @@
+LAB 2 - CATALOG REPLICATION TEST RESULTS
+
+Architecture:
+Catalog Replica 1: Primary
+Catalog Replica 2: Secondary
+Replication: Synchronous REST-based replication
+Storage: Independent JSON database files
+Concurrency control: Primary-coordinated promise queue
+
+TEST 1 - Deployment
+
+All five containers built and started successfully.
+Catalog 1 reported primary role.
+Catalog 2 reported secondary role.
+
+Result: PASS
+
+TEST 2 - Initial Catalog State
+
+Book ID: 5
+Initial quantity: 10
+Initial price: 45
+
+Result: PASS
+
+TEST 3 - Update Through Primary
+
+Operation: quantityChange = -1
+HTTP status: 200
+Primary quantity: 9
+Secondary quantity: 9
+
+Result: PASS
+
+TEST 4 - Update Through Secondary
+
+Operation: quantityChange = -1
+HTTP status: 200
+Primary quantity: 8
+Secondary quantity: 8
+
+Result: PASS
+
+TEST 5 - Price Synchronization
+
+Target: Catalog Replica 2
+Operation: price = 60
+HTTP status: 200
+Returned price: 60
+Final replicated prices verified during subsequent tests.
+
+Result: PASS
+
+TEST 6 - Stock Replenishment
+
+Target: Catalog Replica 1
+Operation: quantityChange = 5
+HTTP status: 200
+Returned quantity: 13
+
+Result: PASS
+
+TEST 7 - Insufficient Stock
+
+Operation: quantityChange = -20
+HTTP status: 409
+
+Error:
+Insufficient stock or invalid resulting quantity
+
+Result: PASS
+
+TEST 8 - Concurrent Updates
+
+Starting quantity: 13
+Concurrent requests: 16
+Requests distributed across both catalog replicas.
+
+Actual HTTP responses:
+200, 200, 200, 200,
+200, 200, 200, 200,
+200, 200, 200, 409,
+200, 409, 200, 409
+
+Successful requests: 13
+Rejected requests: 3
+Unexpected responses: 0
+
+Final primary quantity: 0
+Final secondary quantity: 0
+Final primary price: 60
+Final secondary price: 60
+
+Result: PASS
+
+TEST 9 - Database Consistency
+
+SHA256 database hash comparison:
+
+Catalog databases identical: True
+
+Result: PASS
+
+TEST 10 - Replication Failure
+
+Catalog Replica 2 was stopped.
+
+Attempted operation:
+Increase Book 5 quantity by 5 through Catalog Replica 1.
+
+Actual HTTP response:
+503 Catalog replication failed; recovery required
+
+Primary quantity after failure: 0
+
+No successful update was acknowledged.
+
+Result: PASS
+
+CONCLUSION
+
+Catalog updates submitted through either replica were
+coordinated by the primary.
+
+Both databases remained identical after successful
+replicated updates and concurrent requests.
+
+Concurrent inventory updates did not result in negative
+stock or overselling.
+
+The primary rejected an update when the secondary was
+unavailable.
+
+The implementation does not provide automatic failover
+or durable distributed transaction recovery.
+
+OVERALL RESULT: ALL TESTS PASSED

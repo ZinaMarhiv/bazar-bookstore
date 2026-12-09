@@ -1,29 +1,74 @@
 name: bazar-bookstore
 
 services:
-  catalog:
-    build: ./catalog-service
-    volumes:
-      - ./catalog-service/data:/app/data
 
-  order:
+  # Primary catalog coordinates replication and cache invalidation.
+  catalog-1:
+    build: ./catalog-service
+    environment:
+      PORT: "3001"
+      REPLICA_ID: "catalog-1"
+      REPLICA_ROLE: "primary"
+      PEER_URL: http://catalog-2:3001
+      FRONTEND_URL: http://frontend:3000
+      INTERNAL_TOKEN: "bazar-lab2-internal"
+    volumes:
+      - ./replica-data/catalog-1:/app/data
+
+  # Secondary catalog replica receives synchronized writes.
+  catalog-2:
+    build: ./catalog-service
+    environment:
+      PORT: "3001"
+      REPLICA_ID: "catalog-2"
+      REPLICA_ROLE: "secondary"
+      PRIMARY_URL: http://catalog-1:3001
+    volumes:
+      - ./replica-data/catalog-2:/app/data
+      
+  # Primary order replica coordinates purchases.
+  order-1:
     build: ./order-service
     environment:
       PORT: "3002"
-      CATALOG_URL: http://catalog:3001
+      REPLICA_ID: "order-1"
+      REPLICA_ROLE: "primary"
+      PEER_URL: http://order-2:3002
+      CATALOG_URL: http://catalog-1:3001
     volumes:
-      - ./order-service/data:/app/data
+      - ./replica-data/order-1:/app/data
     depends_on:
-      - catalog
+      - catalog-1
+      - catalog-2
 
+  # Secondary order replica receives replicated orders.
+  order-2:
+    build: ./order-service
+    environment:
+      PORT: "3002"
+      REPLICA_ID: "order-2"
+      REPLICA_ROLE: "secondary"
+      PRIMARY_URL: http://order-1:3002
+      CATALOG_URL: http://catalog-1:3001
+    volumes:
+      - ./replica-data/order-2:/app/data
+    depends_on:
+      - catalog-1
+      - catalog-2
+
+  # Single frontend with load balancing and consistent caching.
   frontend:
     build: ./frontend-service
     environment:
       PORT: "3000"
-      CATALOG_URL: http://catalog:3001
-      ORDER_URL: http://order:3002
+      CATALOG_URLS: "http://catalog-1:3001,http://catalog-2:3001"
+      ORDER_URLS: "http://order-1:3002,http://order-2:3002"
+      CACHE_ENABLED: "${CACHE_ENABLED:-true}"
+      INTERNAL_TOKEN: "bazar-lab2-internal"
     ports:
       - "127.0.0.1:3000:3000"
     depends_on:
-      - catalog
-      - order
+      - catalog-1
+      - catalog-2
+      - order-1
+      - order-2

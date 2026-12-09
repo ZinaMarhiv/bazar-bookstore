@@ -1,0 +1,297 @@
+﻿order-2-1    | 2026-12-09T16:59:16.356222621Z [order-2] Order Service running on port 3002
+order-2-1    | 2026-12-09T16:59:28.692849029Z [order-2] Forwarding purchase of book 999 to primary
+order-2-1    | 2026-12-09T16:59:28.931898614Z [order-2] Forwarding purchase of book 5 to primary
+order-2-1    | 2026-12-09T16:59:28.936714647Z [order-2] Forwarding purchase of book 5 to primary
+order-2-1    | 2026-12-09T16:59:28.937499466Z [order-2] Forwarding purchase of book 5 to primary
+order-2-1    | 2026-12-09T16:59:28.938278752Z [order-2] Forwarding purchase of book 5 to primary
+order-2-1    | 2026-12-09T16:59:28.939006722Z [order-2] Forwarding purchase of book 5 to primary
+order-2-1    | 2026-12-09T16:59:29.037789083Z [order-2] Applied replicated order 11
+order-2-1    | 2026-12-09T16:59:29.176129711Z [order-2] Applied replicated order 12
+order-2-1    | 2026-12-09T16:59:29.279589683Z [order-2] Applied replicated order 13
+catalog-2-1  | 2026-12-09T16:59:16.176946545Z [catalog-2] Catalog service listening on port 3001
+catalog-2-1  | 2026-12-09T16:59:28.646228398Z Search results: [
+catalog-2-1  | 2026-12-09T16:59:28.646245590Z   {
+catalog-2-1  | 2026-12-09T16:59:28.646247091Z     id: 3,
+catalog-2-1  | 2026-12-09T16:59:28.646248224Z     title: 'Xen and the Art of Surviving Undergraduate School.'
+catalog-2-1  | 2026-12-09T16:59:28.646249322Z   },
+frontend-1   | 2026-12-09T16:59:16.520587250Z Frontend service listening on port 3000
+catalog-2-1  | 2026-12-09T16:59:28.646250402Z   { id: 4, title: 'Cooking for the Impatient Undergrad.' },
+catalog-2-1  | 2026-12-09T16:59:28.646251372Z   { id: 6, title: 'Why theory classes are so hard.' },
+frontend-1   | 2026-12-09T16:59:16.521043537Z Catalog replicas: [ 'http://catalog-1:3001', 'http://catalog-2:3001' ]
+catalog-2-1  | 2026-12-09T16:59:28.646252452Z   { id: 7, title: 'Spring in the Pioneer Valley' }
+frontend-1   | 2026-12-09T16:59:16.521055644Z Order replicas: [ 'http://order-1:3002', 'http://order-2:3002' ]
+catalog-2-1  | 2026-12-09T16:59:28.646253459Z ]
+order-1-1    | 2026-12-09T16:59:16.361018541Z [order-1] Order Service running on port 3002
+catalog-2-1  | 2026-12-09T16:59:28.807337089Z [catalog-2] Book information: {
+order-1-1    | 2026-12-09T16:59:29.003964601Z [order-1] Replicating order 11 to peer
+catalog-1-1  | 2026-12-09T16:59:16.184188656Z [catalog-1] Catalog service listening on port 3001
+catalog-2-1  | 2026-12-09T16:59:28.807348402Z   id: 5,
+catalog-1-1  | 2026-12-09T16:59:28.623103098Z Search results: [
+frontend-1   | 2026-12-09T16:59:16.521058723Z Cache enabled: true
+order-1-1    | 2026-12-09T16:59:29.039023591Z [order-1] Peer acknowledged order 11
+frontend-1   | 2026-12-09T16:59:28.588976126Z [Load Balancer] GET /search/distributed%20systems -> http://catalog-1:3001
+order-1-1    | 2026-12-09T16:59:29.060132962Z [order-1] bought book How to finish Project 3 on time
+catalog-2-1  | 2026-12-09T16:59:28.807349823Z   title: 'How to finish Project 3 on time',
+frontend-1   | 2026-12-09T16:59:28.631012628Z Search response: [
+frontend-1   | 2026-12-09T16:59:28.631028449Z   {
+frontend-1   | 2026-12-09T16:59:28.631029980Z     id: 1,
+order-1-1    | 2026-12-09T16:59:29.152745528Z [order-1] Replicating order 12 to peer
+catalog-2-1  | 2026-12-09T16:59:28.807351078Z   topic: 'distributed systems',
+catalog-2-1  | 2026-12-09T16:59:28.807352040Z   quantity: 10,
+catalog-1-1  | 2026-12-09T16:59:28.623121212Z   {
+catalog-1-1  | 2026-12-09T16:59:28.623122806Z     id: 1,
+catalog-1-1  | 2026-12-09T16:59:28.623123917Z     title: 'How to get a good grade in DOS in 40 minutes a day.'
+catalog-1-1  | 2026-12-09T16:59:28.623125002Z   },
+catalog-1-1  | 2026-12-09T16:59:28.623125919Z   { id: 2, title: 'RPCs for Noobs.' },
+catalog-2-1  | 2026-12-09T16:59:28.807353033Z   price: 45
+catalog-2-1  | 2026-12-09T16:59:28.807353951Z }
+catalog-2-1  | 2026-12-09T16:59:28.887484931Z [catalog-2] Applied replicated update for book 5
+catalog-2-1  | 2026-12-09T16:59:28.919502688Z [catalog-2] Book information: {
+catalog-2-1  | 2026-12-09T16:59:28.919522319Z   id: 5,
+frontend-1   | 2026-12-09T16:59:28.631031192Z     title: 'How to get a good grade in DOS in 40 minutes a day.'
+frontend-1   | 2026-12-09T16:59:28.631032274Z   },
+catalog-2-1  | 2026-12-09T16:59:28.919523984Z   title: 'How to finish Project 3 on time',
+order-1-1    | 2026-12-09T16:59:29.177742890Z [order-1] Peer acknowledged order 12
+catalog-2-1  | 2026-12-09T16:59:28.919525136Z   topic: 'distributed systems',
+catalog-1-1  | 2026-12-09T16:59:28.623126876Z   { id: 5, title: 'How to finish Project 3 on time' }
+order-1-1    | 2026-12-09T16:59:29.196704042Z [order-1] bought book How to finish Project 3 on time
+catalog-1-1  | 2026-12-09T16:59:28.623127849Z ]
+frontend-1   | 2026-12-09T16:59:28.631033343Z   { id: 2, title: 'RPCs for Noobs.' },
+catalog-1-1  | 2026-12-09T16:59:28.658113428Z Search results: []
+frontend-1   | 2026-12-09T16:59:28.631034365Z   { id: 5, title: 'How to finish Project 3 on time' }
+catalog-2-1  | 2026-12-09T16:59:28.919526173Z   quantity: 3,
+frontend-1   | 2026-12-09T16:59:28.631035361Z ]
+catalog-1-1  | 2026-12-09T16:59:28.855609110Z [Cache Coordination] Invalidated book 5 in 32.793 ms
+catalog-1-1  | 2026-12-09T16:59:28.855630806Z [Consistency] Cache acknowledged invalidation for book 5
+catalog-1-1  | 2026-12-09T16:59:28.855632349Z [catalog-1] Replicating book 5 to peer
+catalog-2-1  | 2026-12-09T16:59:28.919527115Z   price: 45
+catalog-2-1  | 2026-12-09T16:59:28.919528031Z }
+catalog-1-1  | 2026-12-09T16:59:28.889111185Z [catalog-1] Peer acknowledged book 5
+catalog-1-1  | 2026-12-09T16:59:28.907467996Z [Consistency] Both catalog databases updated for book 5
+order-1-1    | 2026-12-09T16:59:29.259527206Z [order-1] Replicating order 13 to peer
+frontend-1   | 2026-12-09T16:59:28.634242461Z [Load Balancer] GET /search/undergraduate%20school -> http://catalog-2:3001
+frontend-1   | 2026-12-09T16:59:28.649595867Z Search response: [
+catalog-1-1  | 2026-12-09T16:59:28.910218222Z [Cache Coordination] Completed book 5 in 2.555 ms
+catalog-1-1  | 2026-12-09T16:59:28.910358000Z Updated book: {
+order-1-1    | 2026-12-09T16:59:29.280574457Z [order-1] Peer acknowledged order 13
+order-1-1    | 2026-12-09T16:59:29.295125854Z [order-1] bought book How to finish Project 3 on time
+catalog-2-1  | 2026-12-09T16:59:28.974487287Z [catalog-2] Applied replicated update for book 5
+catalog-2-1  | 2026-12-09T16:59:29.107997772Z [catalog-2] Applied replicated update for book 5
+catalog-2-1  | 2026-12-09T16:59:29.237127051Z [catalog-2] Applied replicated update for book 5
+catalog-1-1  | 2026-12-09T16:59:28.910365999Z   id: 5,
+catalog-1-1  | 2026-12-09T16:59:28.910367376Z   title: 'How to finish Project 3 on time',
+catalog-1-1  | 2026-12-09T16:59:28.910368482Z   topic: 'distributed systems',
+catalog-1-1  | 2026-12-09T16:59:28.910369455Z   quantity: 3,
+catalog-1-1  | 2026-12-09T16:59:28.910370374Z   price: 45
+catalog-1-1  | 2026-12-09T16:59:28.910371281Z }
+catalog-1-1  | 2026-12-09T16:59:28.939230245Z [catalog-1] Book information: {
+frontend-1   | 2026-12-09T16:59:28.649611616Z   {
+catalog-1-1  | 2026-12-09T16:59:28.939245794Z   id: 5,
+frontend-1   | 2026-12-09T16:59:28.649613010Z     id: 3,
+frontend-1   | 2026-12-09T16:59:28.649614049Z     title: 'Xen and the Art of Surviving Undergraduate School.'
+frontend-1   | 2026-12-09T16:59:28.649615142Z   },
+frontend-1   | 2026-12-09T16:59:28.649616074Z   { id: 4, title: 'Cooking for the Impatient Undergrad.' },
+frontend-1   | 2026-12-09T16:59:28.649617052Z   { id: 6, title: 'Why theory classes are so hard.' },
+frontend-1   | 2026-12-09T16:59:28.649617991Z   { id: 7, title: 'Spring in the Pioneer Valley' }
+frontend-1   | 2026-12-09T16:59:28.649618944Z ]
+frontend-1   | 2026-12-09T16:59:28.652468790Z [Load Balancer] GET /search/unknown -> http://catalog-1:3001
+frontend-1   | 2026-12-09T16:59:28.659168640Z Search response: []
+frontend-1   | 2026-12-09T16:59:28.665756921Z [Cache MISS] Book 999
+frontend-1   | 2026-12-09T16:59:28.665785006Z [Load Balancer] GET /info/999 -> http://catalog-2:3001
+frontend-1   | 2026-12-09T16:59:28.677145697Z [Load Balancer] POST /purchase/abc -> http://order-1:3002
+catalog-1-1  | 2026-12-09T16:59:28.939247496Z   title: 'How to finish Project 3 on time',
+catalog-1-1  | 2026-12-09T16:59:28.939248684Z   topic: 'distributed systems',
+catalog-1-1  | 2026-12-09T16:59:28.939249688Z   quantity: 3,
+catalog-1-1  | 2026-12-09T16:59:28.939250616Z   price: 45
+catalog-1-1  | 2026-12-09T16:59:28.939251516Z }
+frontend-1   | 2026-12-09T16:59:28.685125805Z Purchase response: { error: 'Book ID must be a positive integer' }
+frontend-1   | 2026-12-09T16:59:28.688367315Z [Load Balancer] POST /purchase/999 -> http://order-2:3002
+frontend-1   | 2026-12-09T16:59:28.769881414Z Purchase response: { error: 'Book not found' }
+catalog-1-1  | 2026-12-09T16:59:28.951830770Z [Cache Coordination] Invalidated book 5 in 1.999 ms
+frontend-1   | 2026-12-09T16:59:28.781109257Z [Load Balancer] PUT /update/5 -> http://catalog-1:3001
+catalog-1-1  | 2026-12-09T16:59:28.951851876Z [Consistency] Cache acknowledged invalidation for book 5
+catalog-1-1  | 2026-12-09T16:59:28.951853686Z [catalog-1] Replicating book 5 to peer
+frontend-1   | 2026-12-09T16:59:28.800318846Z [Cache MISS] Book 5
+frontend-1   | 2026-12-09T16:59:28.800340618Z [Load Balancer] GET /info/5 -> http://catalog-2:3001
+catalog-1-1  | 2026-12-09T16:59:28.975786253Z [catalog-1] Peer acknowledged book 5
+catalog-1-1  | 2026-12-09T16:59:28.992123137Z [Consistency] Both catalog databases updated for book 5
+catalog-1-1  | 2026-12-09T16:59:28.994707253Z [Cache Coordination] Completed book 5 in 2.381 ms
+catalog-1-1  | 2026-12-09T16:59:28.994718440Z Updated book: {
+catalog-1-1  | 2026-12-09T16:59:28.994720391Z   id: 5,
+frontend-1   | 2026-12-09T16:59:28.808209134Z [Cache STORE] Book 5
+frontend-1   | 2026-12-09T16:59:28.810820587Z [Cache HIT] Book 5
+frontend-1   | 2026-12-09T16:59:28.814443379Z [Load Balancer] PUT /update/5 -> http://catalog-1:3001
+catalog-1-1  | 2026-12-09T16:59:28.994721866Z   title: 'How to finish Project 3 on time',
+catalog-1-1  | 2026-12-09T16:59:28.994723205Z   topic: 'distributed systems',
+frontend-1   | 2026-12-09T16:59:28.851096075Z [Cache INVALIDATE] Book 5, write=96deb8da-ce13-4ceb-a40b-9d3b537dffdc
+catalog-1-1  | 2026-12-09T16:59:28.994724484Z   quantity: 2,
+catalog-1-1  | 2026-12-09T16:59:28.994737331Z   price: 45
+frontend-1   | 2026-12-09T16:59:28.909373130Z [Cache COMPLETE] Book 5, write=96deb8da-ce13-4ceb-a40b-9d3b537dffdc
+frontend-1   | 2026-12-09T16:59:28.914028171Z [Cache MISS] Book 5
+frontend-1   | 2026-12-09T16:59:28.914050549Z [Load Balancer] GET /info/5 -> http://catalog-2:3001
+frontend-1   | 2026-12-09T16:59:28.920538122Z [Cache STORE] Book 5
+catalog-1-1  | 2026-12-09T16:59:28.994738697Z }
+catalog-1-1  | 2026-12-09T16:59:29.071638558Z [catalog-1] Book information: {
+catalog-1-1  | 2026-12-09T16:59:29.071678725Z   id: 5,
+frontend-1   | 2026-12-09T16:59:28.922650141Z [Cache HIT] Book 5
+frontend-1   | 2026-12-09T16:59:28.926765349Z [Load Balancer] POST /purchase/5 -> http://order-1:3002
+frontend-1   | 2026-12-09T16:59:28.931151754Z [Load Balancer] POST /purchase/5 -> http://order-2:3002
+frontend-1   | 2026-12-09T16:59:28.931709194Z [Load Balancer] POST /purchase/5 -> http://order-1:3002
+catalog-1-1  | 2026-12-09T16:59:29.071683091Z   title: 'How to finish Project 3 on time',
+catalog-1-1  | 2026-12-09T16:59:29.071686221Z   topic: 'distributed systems',
+frontend-1   | 2026-12-09T16:59:28.932666913Z [Load Balancer] POST /purchase/5 -> http://order-2:3002
+frontend-1   | 2026-12-09T16:59:28.933146878Z [Load Balancer] POST /purchase/5 -> http://order-1:3002
+frontend-1   | 2026-12-09T16:59:28.933535817Z [Load Balancer] POST /purchase/5 -> http://order-2:3002
+frontend-1   | 2026-12-09T16:59:28.933917896Z [Load Balancer] POST /purchase/5 -> http://order-1:3002
+catalog-1-1  | 2026-12-09T16:59:29.071689291Z   quantity: 2,
+frontend-1   | 2026-12-09T16:59:28.934321799Z [Load Balancer] POST /purchase/5 -> http://order-2:3002
+catalog-1-1  | 2026-12-09T16:59:29.071692155Z   price: 45
+frontend-1   | 2026-12-09T16:59:28.935260064Z [Load Balancer] POST /purchase/5 -> http://order-1:3002
+frontend-1   | 2026-12-09T16:59:28.935655205Z [Load Balancer] POST /purchase/5 -> http://order-2:3002
+catalog-1-1  | 2026-12-09T16:59:29.071694843Z }
+catalog-1-1  | 2026-12-09T16:59:29.084599359Z [Cache Coordination] Invalidated book 5 in 2.179 ms
+frontend-1   | 2026-12-09T16:59:28.951911065Z [Cache INVALIDATE] Book 5, write=2dab9f64-567a-49d6-87e7-5c5b4603d741
+catalog-1-1  | 2026-12-09T16:59:29.084611987Z [Consistency] Cache acknowledged invalidation for book 5
+frontend-1   | 2026-12-09T16:59:28.993799033Z [Cache COMPLETE] Book 5, write=2dab9f64-567a-49d6-87e7-5c5b4603d741
+frontend-1   | 2026-12-09T16:59:29.061605238Z Purchase response: {
+frontend-1   | 2026-12-09T16:59:29.061625219Z   message: 'bought book How to finish Project 3 on time',
+catalog-1-1  | 2026-12-09T16:59:29.084613578Z [catalog-1] Replicating book 5 to peer
+catalog-1-1  | 2026-12-09T16:59:29.111076359Z [catalog-1] Peer acknowledged book 5
+catalog-1-1  | 2026-12-09T16:59:29.142969324Z [Consistency] Both catalog databases updated for book 5
+frontend-1   | 2026-12-09T16:59:29.061627556Z   order: {
+catalog-1-1  | 2026-12-09T16:59:29.146724049Z [Cache Coordination] Completed book 5 in 3.686 ms
+catalog-1-1  | 2026-12-09T16:59:29.146806507Z Updated book: {
+catalog-1-1  | 2026-12-09T16:59:29.146815796Z   id: 5,
+frontend-1   | 2026-12-09T16:59:29.061629198Z     orderId: 11,
+frontend-1   | 2026-12-09T16:59:29.061630642Z     bookId: 5,
+catalog-1-1  | 2026-12-09T16:59:29.146817234Z   title: 'How to finish Project 3 on time',
+frontend-1   | 2026-12-09T16:59:29.061632063Z     title: 'How to finish Project 3 on time',
+catalog-1-1  | 2026-12-09T16:59:29.146818388Z   topic: 'distributed systems',
+catalog-1-1  | 2026-12-09T16:59:29.146819397Z   quantity: 1,
+frontend-1   | 2026-12-09T16:59:29.061633597Z     price: 45,
+catalog-1-1  | 2026-12-09T16:59:29.146820656Z   price: 45
+frontend-1   | 2026-12-09T16:59:29.061635071Z     timestamp: '2026-12-09T16:59:29.003Z'
+frontend-1   | 2026-12-09T16:59:29.061636548Z   }
+catalog-1-1  | 2026-12-09T16:59:29.146821627Z }
+frontend-1   | 2026-12-09T16:59:29.061637995Z }
+frontend-1   | 2026-12-09T16:59:29.083904592Z [Cache INVALIDATE] Book 5, write=7a98c25c-b8e7-4386-9f66-3a5227e1294c
+catalog-1-1  | 2026-12-09T16:59:29.211125613Z [catalog-1] Book information: {
+frontend-1   | 2026-12-09T16:59:29.145580880Z [Cache COMPLETE] Book 5, write=7a98c25c-b8e7-4386-9f66-3a5227e1294c
+frontend-1   | 2026-12-09T16:59:29.202171592Z Purchase response: {
+catalog-1-1  | 2026-12-09T16:59:29.211159115Z   id: 5,
+frontend-1   | 2026-12-09T16:59:29.202226570Z   message: 'bought book How to finish Project 3 on time',
+frontend-1   | 2026-12-09T16:59:29.202235441Z   order: {
+catalog-1-1  | 2026-12-09T16:59:29.211162856Z   title: 'How to finish Project 3 on time',
+frontend-1   | 2026-12-09T16:59:29.202240541Z     orderId: 12,
+catalog-1-1  | 2026-12-09T16:59:29.211165899Z   topic: 'distributed systems',
+catalog-1-1  | 2026-12-09T16:59:29.211168518Z   quantity: 1,
+catalog-1-1  | 2026-12-09T16:59:29.211171202Z   price: 45
+catalog-1-1  | 2026-12-09T16:59:29.211173499Z }
+catalog-1-1  | 2026-12-09T16:59:29.220480300Z [Cache Coordination] Invalidated book 5 in 2.448 ms
+catalog-1-1  | 2026-12-09T16:59:29.220506383Z [Consistency] Cache acknowledged invalidation for book 5
+catalog-1-1  | 2026-12-09T16:59:29.220508428Z [catalog-1] Replicating book 5 to peer
+catalog-1-1  | 2026-12-09T16:59:29.238306498Z [catalog-1] Peer acknowledged book 5
+catalog-1-1  | 2026-12-09T16:59:29.252358375Z [Consistency] Both catalog databases updated for book 5
+catalog-1-1  | 2026-12-09T16:59:29.254243288Z [Cache Coordination] Completed book 5 in 1.826 ms
+catalog-1-1  | 2026-12-09T16:59:29.254250638Z Updated book: {
+catalog-1-1  | 2026-12-09T16:59:29.254252034Z   id: 5,
+frontend-1   | 2026-12-09T16:59:29.202244414Z     bookId: 5,
+catalog-1-1  | 2026-12-09T16:59:29.254253136Z   title: 'How to finish Project 3 on time',
+frontend-1   | 2026-12-09T16:59:29.202248189Z     title: 'How to finish Project 3 on time',
+catalog-1-1  | 2026-12-09T16:59:29.254254177Z   topic: 'distributed systems',
+frontend-1   | 2026-12-09T16:59:29.202251968Z     price: 45,
+catalog-1-1  | 2026-12-09T16:59:29.254255184Z   quantity: 0,
+frontend-1   | 2026-12-09T16:59:29.202360582Z     timestamp: '2026-12-09T16:59:29.152Z'
+catalog-1-1  | 2026-12-09T16:59:29.254256131Z   price: 45
+frontend-1   | 2026-12-09T16:59:29.202384221Z   }
+catalog-1-1  | 2026-12-09T16:59:29.254257143Z }
+frontend-1   | 2026-12-09T16:59:29.202387613Z }
+frontend-1   | 2026-12-09T16:59:29.219366701Z [Cache INVALIDATE] Book 5, write=75c1b625-26d4-497d-8438-8771e5b60824
+catalog-1-1  | 2026-12-09T16:59:29.303596508Z [catalog-1] Book information: {
+frontend-1   | 2026-12-09T16:59:29.253621667Z [Cache COMPLETE] Book 5, write=75c1b625-26d4-497d-8438-8771e5b60824
+catalog-1-1  | 2026-12-09T16:59:29.303617752Z   id: 5,
+catalog-1-1  | 2026-12-09T16:59:29.303619174Z   title: 'How to finish Project 3 on time',
+frontend-1   | 2026-12-09T16:59:29.296306690Z Purchase response: {
+frontend-1   | 2026-12-09T16:59:29.296326063Z   message: 'bought book How to finish Project 3 on time',
+catalog-1-1  | 2026-12-09T16:59:29.303620312Z   topic: 'distributed systems',
+catalog-1-1  | 2026-12-09T16:59:29.303621600Z   quantity: 0,
+frontend-1   | 2026-12-09T16:59:29.296328022Z   order: {
+frontend-1   | 2026-12-09T16:59:29.296329257Z     orderId: 13,
+catalog-1-1  | 2026-12-09T16:59:29.303622616Z   price: 45
+frontend-1   | 2026-12-09T16:59:29.296330413Z     bookId: 5,
+catalog-1-1  | 2026-12-09T16:59:29.303623592Z }
+catalog-1-1  | 2026-12-09T16:59:29.311935130Z [catalog-1] Book information: {
+catalog-1-1  | 2026-12-09T16:59:29.311957105Z   id: 5,
+frontend-1   | 2026-12-09T16:59:29.296331558Z     title: 'How to finish Project 3 on time',
+frontend-1   | 2026-12-09T16:59:29.296332786Z     price: 45,
+catalog-1-1  | 2026-12-09T16:59:29.311959026Z   title: 'How to finish Project 3 on time',
+catalog-1-1  | 2026-12-09T16:59:29.311960384Z   topic: 'distributed systems',
+frontend-1   | 2026-12-09T16:59:29.296333983Z     timestamp: '2026-12-09T16:59:29.259Z'
+catalog-1-1  | 2026-12-09T16:59:29.311961593Z   quantity: 0,
+frontend-1   | 2026-12-09T16:59:29.296335191Z   }
+frontend-1   | 2026-12-09T16:59:29.296336340Z }
+catalog-1-1  | 2026-12-09T16:59:29.311962725Z   price: 45
+frontend-1   | 2026-12-09T16:59:29.305162715Z Purchase response: { error: 'Book is out of stock' }
+catalog-1-1  | 2026-12-09T16:59:29.311963825Z }
+catalog-1-1  | 2026-12-09T16:59:29.319707269Z [catalog-1] Book information: {
+catalog-1-1  | 2026-12-09T16:59:29.319727571Z   id: 5,
+catalog-1-1  | 2026-12-09T16:59:29.319729047Z   title: 'How to finish Project 3 on time',
+catalog-1-1  | 2026-12-09T16:59:29.319730286Z   topic: 'distributed systems',
+catalog-1-1  | 2026-12-09T16:59:29.319731391Z   quantity: 0,
+catalog-1-1  | 2026-12-09T16:59:29.319732444Z   price: 45
+catalog-1-1  | 2026-12-09T16:59:29.319733398Z }
+frontend-1   | 2026-12-09T16:59:29.313787021Z Purchase response: { error: 'Book is out of stock' }
+frontend-1   | 2026-12-09T16:59:29.321265439Z Purchase response: { error: 'Book is out of stock' }
+frontend-1   | 2026-12-09T16:59:29.328946031Z Purchase response: { error: 'Book is out of stock' }
+catalog-1-1  | 2026-12-09T16:59:29.326538515Z [catalog-1] Book information: {
+catalog-1-1  | 2026-12-09T16:59:29.326553686Z   id: 5,
+catalog-1-1  | 2026-12-09T16:59:29.326555314Z   title: 'How to finish Project 3 on time',
+catalog-1-1  | 2026-12-09T16:59:29.326559068Z   topic: 'distributed systems',
+catalog-1-1  | 2026-12-09T16:59:29.326560103Z   quantity: 0,
+frontend-1   | 2026-12-09T16:59:29.341678448Z Purchase response: { error: 'Book is out of stock' }
+frontend-1   | 2026-12-09T16:59:29.351732944Z Purchase response: { error: 'Book is out of stock' }
+frontend-1   | 2026-12-09T16:59:29.359546610Z Purchase response: { error: 'Book is out of stock' }
+catalog-1-1  | 2026-12-09T16:59:29.326561050Z   price: 45
+frontend-1   | 2026-12-09T16:59:29.363848551Z [Cache MISS] Book 5
+catalog-1-1  | 2026-12-09T16:59:29.326562045Z }
+frontend-1   | 2026-12-09T16:59:29.363878337Z [Load Balancer] GET /info/5 -> http://catalog-1:3001
+catalog-1-1  | 2026-12-09T16:59:29.336181346Z [catalog-1] Book information: {
+frontend-1   | 2026-12-09T16:59:29.371533992Z [Cache STORE] Book 5
+catalog-1-1  | 2026-12-09T16:59:29.336221002Z   id: 5,
+frontend-1   | 2026-12-09T16:59:29.373534945Z [Cache HIT] Book 5
+catalog-1-1  | 2026-12-09T16:59:29.336225836Z   title: 'How to finish Project 3 on time',
+frontend-1   | 2026-12-09T16:59:29.375738748Z [Load Balancer] POST /purchase/5 -> http://order-1:3002
+catalog-1-1  | 2026-12-09T16:59:29.336228874Z   topic: 'distributed systems',
+catalog-1-1  | 2026-12-09T16:59:29.336231726Z   quantity: 0,
+catalog-1-1  | 2026-12-09T16:59:29.336234458Z   price: 45
+catalog-1-1  | 2026-12-09T16:59:29.336237110Z }
+frontend-1   | 2026-12-09T16:59:29.387513974Z Purchase response: { error: 'Book is out of stock' }
+catalog-1-1  | 2026-12-09T16:59:29.347525299Z [catalog-1] Book information: {
+frontend-1   | 2026-12-09T16:59:29.390502628Z [Cache HIT] Book 5
+catalog-1-1  | 2026-12-09T16:59:29.347549061Z   id: 5,
+catalog-1-1  | 2026-12-09T16:59:29.347550672Z   title: 'How to finish Project 3 on time',
+catalog-1-1  | 2026-12-09T16:59:29.347551814Z   topic: 'distributed systems',
+catalog-1-1  | 2026-12-09T16:59:29.347552776Z   quantity: 0,
+catalog-1-1  | 2026-12-09T16:59:29.347553785Z   price: 45
+catalog-1-1  | 2026-12-09T16:59:29.347554727Z }
+catalog-1-1  | 2026-12-09T16:59:29.357178663Z [catalog-1] Book information: {
+catalog-1-1  | 2026-12-09T16:59:29.357196737Z   id: 5,
+catalog-1-1  | 2026-12-09T16:59:29.357198338Z   title: 'How to finish Project 3 on time',
+catalog-1-1  | 2026-12-09T16:59:29.357207039Z   topic: 'distributed systems',
+catalog-1-1  | 2026-12-09T16:59:29.357208119Z   quantity: 0,
+catalog-1-1  | 2026-12-09T16:59:29.357209063Z   price: 45
+catalog-1-1  | 2026-12-09T16:59:29.357209960Z }
+catalog-1-1  | 2026-12-09T16:59:29.370859712Z [catalog-1] Book information: {
+catalog-1-1  | 2026-12-09T16:59:29.370882798Z   id: 5,
+catalog-1-1  | 2026-12-09T16:59:29.370884883Z   title: 'How to finish Project 3 on time',
+catalog-1-1  | 2026-12-09T16:59:29.370886208Z   topic: 'distributed systems',
+catalog-1-1  | 2026-12-09T16:59:29.370888260Z   quantity: 0,
+catalog-1-1  | 2026-12-09T16:59:29.370889801Z   price: 45
+catalog-1-1  | 2026-12-09T16:59:29.370891194Z }
+catalog-1-1  | 2026-12-09T16:59:29.385873886Z [catalog-1] Book information: {
+catalog-1-1  | 2026-12-09T16:59:29.385900316Z   id: 5,
+catalog-1-1  | 2026-12-09T16:59:29.385902572Z   title: 'How to finish Project 3 on time',
+catalog-1-1  | 2026-12-09T16:59:29.385904302Z   topic: 'distributed systems',
+catalog-1-1  | 2026-12-09T16:59:29.385906603Z   quantity: 0,
+catalog-1-1  | 2026-12-09T16:59:29.385908314Z   price: 45
+catalog-1-1  | 2026-12-09T16:59:29.385909633Z }

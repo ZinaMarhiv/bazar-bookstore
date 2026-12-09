@@ -1,0 +1,16 @@
+﻿frontend-1  | Frontend service listening on port 3000
+frontend-1  | Catalog replicas: [ 'http://catalog-1:3001', 'http://catalog-2:3001' ]
+frontend-1  | Order replicas: [ 'http://order-1:3002', 'http://order-2:3002' ]
+frontend-1  | Cache enabled: false
+frontend-1  | [Cache BYPASS] Book 5
+frontend-1  | [Load Balancer] GET /info/5 -> http://catalog-1:3001
+frontend-1  | [Cache BYPASS] Book 5
+frontend-1  | [Load Balancer] GET /info/5 -> http://catalog-2:3001
+frontend-1  | [Cache BYPASS] Book 5
+frontend-1  | [Load Balancer] GET /info/5 -> http://catalog-1:3001
+frontend-1  | [Cache BYPASS] Book 5
+frontend-1  | [Load Balancer] GET /info/5 -> http://catalog-2:3001
+frontend-1  | [Cache BYPASS] Book 5
+frontend-1  | [Load Balancer] GET /info/5 -> http://catalog-1:3001
+frontend-1  | [Cache BYPASS] Book 5
+frontend-1  | [Load Balancer] GET /info/5 -> http://catalog-2:3001

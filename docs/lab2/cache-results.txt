@@ -1,0 +1,321 @@
+LAB 2 - IN-MEMORY CACHING TEST RESULTS
+
+Architecture:
+One frontend service
+Two catalog replicas
+Two order replicas
+
+Cache location: Frontend process
+Cache data structure: JavaScript Map
+Cache key: Numerical book ID
+Cached operation: GET /info/:id
+Configuration: CACHE_ENABLED environment variable
+Cache identification: X-Cache HTTP response header
+Backend identification: X-Backend-Replica HTTP header
+
+Cache invalidation is not yet enabled in this milestone.
+Enabled-cache experiments were performed using read-only requests.
+
+
+TEST 1 - Deployment and Initial Cache State
+
+TypeScript compilation: Successful
+Docker build: Successful
+Running containers: 5
+
+Initial cache statistics:
+
+enabled: True
+size: 0
+hits: 0
+misses: 0
+hitRate: 0
+cachedBookIds: Empty
+
+Result: PASS
+
+
+TEST 2 - First Book Lookup
+
+Endpoint: GET /info/5
+
+Returned book:
+ID: 5
+Title: How to finish Project 3 on time
+Quantity: 10
+Price: 45
+
+Cache status: MISS
+Selected backend: http://catalog-1:3001
+
+Cache statistics after the request:
+
+size: 1
+hits: 0
+misses: 1
+hitRate: 0
+cachedBookIds: 5
+
+The frontend retrieved the book from the catalog
+and stored the result in memory.
+
+Result: PASS
+
+
+TEST 3 - Repeated Book Lookup
+
+Endpoint: GET /info/5
+
+Returned quantity: 10
+Returned price: 45
+
+Cache status: HIT
+Selected backend: None
+
+Cache statistics:
+
+size: 1
+hits: 1
+misses: 1
+hitRate: 50
+cachedBookIds: 5
+
+The frontend returned the cached information
+without contacting a catalog replica.
+
+Result: PASS
+
+
+TEST 4 - Multiple Book Lookups
+
+Request sequence: 5, 6, 6, 7, 5, 7
+
+Book ID   HTTP Status   Cache   Selected Replica
+5         200           HIT     None
+6         200           MISS    catalog-2
+6         200           HIT     None
+7         200           MISS    catalog-1
+5         200           HIT     None
+7         200           HIT     None
+
+All requests returned the correct quantity of 10.
+
+Accumulated cache statistics:
+
+size: 3
+hits: 5
+misses: 3
+hitRate: 62.5%
+cachedBookIds: 5, 6, 7
+
+Cache hits did not advance the round-robin counter.
+Cache misses continued to use round-robin selection.
+
+Result: PASS
+
+
+TEST 5 - Unknown Book Lookups
+
+Endpoint: GET /info/999
+
+First request:
+HTTP status: 404
+Cache status: MISS
+Error: Book not found
+
+Second request:
+HTTP status: 404
+Cache status: MISS
+Error: Book not found
+
+Cache statistics:
+
+size: 3
+hits: 5
+misses: 5
+hitRate: 50%
+cachedBookIds: 5, 6, 7
+
+Unsuccessful lookup responses were not cached.
+
+Result: PASS
+
+
+TEST 6 - Invalid Book ID
+
+Endpoint: GET /info/abc
+
+HTTP status: 400
+Error: Book ID must be a positive integer
+
+Invalid book IDs were rejected before cache access.
+
+Result: PASS
+
+
+TEST 7 - Search Request Cache Bypass
+
+Endpoint: GET /search/distributed%20systems
+Number of requests: 4
+
+Request   HTTP Status   Cache    Selected Replica
+1         200           BYPASS   catalog-2
+2         200           BYPASS   catalog-1
+3         200           BYPASS   catalog-2
+4         200           BYPASS   catalog-1
+
+Search requests were not cached.
+
+Round-robin load balancing remained operational.
+
+Result: PASS
+
+
+TEST 8 - Concurrent Warm-Cache Lookups
+
+Endpoint: GET /info/5
+Concurrent requests: 20
+
+Actual results:
+
+Total: 20
+Hits: 20
+Backend requests: 0
+Successful: 20
+Correct stock: true
+
+Final accumulated cache statistics:
+
+enabled: True
+size: 3
+hits: 25
+misses: 5
+hitRate: 83.33333333333334%
+cachedBookIds: 5, 6, 7
+
+Compared with the previous load-balancing experiment:
+
+Without caching:
+20 concurrent lookups required 20 backend requests.
+
+With a warm cache:
+20 concurrent lookups required 0 backend requests.
+
+Backend request reduction for this workload: 100%
+
+This experiment measures backend request reduction,
+not response time improvement.
+
+Result: PASS
+
+
+TEST 9 - Disabled Cache Mode
+
+Configuration:
+CACHE_ENABLED=false
+
+The frontend container was recreated with caching disabled.
+
+Endpoint: GET /info/5
+Number of requests: 6
+
+Request   HTTP Status   Cache    Selected Replica
+1         200           BYPASS   catalog-1
+2         200           BYPASS   catalog-2
+3         200           BYPASS   catalog-1
+4         200           BYPASS   catalog-2
+5         200           BYPASS   catalog-1
+6         200           BYPASS   catalog-2
+
+Final cache statistics:
+
+enabled: False
+size: 0
+hits: 0
+misses: 0
+hitRate: 0
+cachedBookIds: Empty
+
+All lookup requests were forwarded to backend replicas.
+The cache remained empty.
+
+Result: PASS
+
+
+TEST 10 - In-Memory Cache Persistence
+
+Caching was re-enabled.
+
+Book 5 was requested and stored in the cache.
+
+Before restarting the frontend:
+
+enabled: True
+size: 1
+hits: 0
+misses: 1
+cachedBookIds: 5
+
+After restarting the frontend:
+
+enabled: True
+size: 0
+hits: 0
+misses: 0
+cachedBookIds: Empty
+
+The cache was cleared when the frontend restarted,
+confirming its in-memory nature.
+
+Result: PASS
+
+
+TEST 11 - Supporting Program Output
+
+Cache-enabled log file:
+cache-enabled-logs.txt
+
+File size: 3376 bytes
+
+Cache-disabled log file:
+cache-disabled-logs.txt
+
+File size: 890 bytes
+
+Both log files were generated successfully.
+
+Result: PASS
+
+
+CONCLUSION
+
+The frontend successfully implemented an integrated
+in-memory cache for book information requests.
+
+Repeated requests for cached books were served
+without contacting backend catalog replicas.
+
+Cache misses continued to use the existing
+round-robin load balancing algorithm.
+
+Invalid and unsuccessful lookups did not create
+cache entries.
+
+Caching could be enabled or disabled through
+environment configuration without modifying
+the source code.
+
+A warm-cache workload of 20 concurrent requests
+required no backend catalog requests.
+
+The final accumulated cache hit rate was 83.33%.
+
+Restarting the frontend cleared the cache.
+
+Server-push cache invalidation and consistency
+during database writes remain the next implementation
+milestone.
+
+Caching was disabled at the end of these experiments.
+
+OVERALL RESULT: ALL TESTS PASSED

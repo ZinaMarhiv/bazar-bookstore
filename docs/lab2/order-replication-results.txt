@@ -1,0 +1,221 @@
+LAB 2 - ORDER REPLICATION TEST RESULTS
+
+Architecture:
+Order Replica 1: Primary
+Order Replica 2: Secondary
+Replication: Synchronous REST-based replication
+Storage: Independent JSON database files
+Concurrency control: Primary-coordinated purchase queue
+                     and serialized order database writes
+
+TEST 1 - Deployment
+
+All five containers started successfully.
+
+Order 1 reported primary role.
+Order 2 reported secondary role.
+
+Both replicas reported status: ok.
+
+Result: PASS
+
+
+TEST 2 - Initial Database State
+
+Book ID: 5
+Initial stock: 10
+Book price: 45
+
+Order Replica 1 initial order count: 10
+Order Replica 2 initial order count: 10
+
+Result: PASS
+
+
+TEST 3 - Purchase Through Primary
+
+Target: Order Replica 1
+Book ID: 5
+
+HTTP response: 201
+
+Generated order:
+Order ID: 11
+Book ID: 5
+Title: How to finish Project 3 on time
+Price: 45
+Timestamp: 2026-12-09T15:07:11.324Z
+
+Catalog Replica 1 quantity: 9
+Catalog Replica 2 quantity: 9
+
+Order Replica 1 count: 11
+Order Replica 2 count: 11
+
+Both replicas stored identical order records,
+including the order ID and timestamp.
+
+Result: PASS
+
+
+TEST 4 - Purchase Through Secondary
+
+Target: Order Replica 2
+Book ID: 5
+
+HTTP response: 201
+
+Generated order:
+Order ID: 12
+Book ID: 5
+Title: How to finish Project 3 on time
+Price: 45
+Timestamp: 2026-12-09T15:07:50.964Z
+
+The secondary forwarded the purchase to the primary.
+
+Database equality was verified after the purchase.
+
+Result: PASS
+
+
+TEST 5 - Database Consistency
+
+SHA256 file hash comparison:
+
+Catalog databases identical: True
+Order databases identical: True
+
+Result: PASS
+
+
+TEST 6 - Invalid Purchase Requests
+
+Invalid book ID: abc
+HTTP response: 400
+Error: Book ID must be a positive integer
+
+Unknown book ID: 999
+HTTP response: 404
+Error: Book not found
+
+Result: PASS
+
+
+TEST 7 - Concurrent Purchases
+
+Starting available stock: 8
+Concurrent purchase requests: 12
+
+Requests were distributed across both order replicas.
+
+Actual HTTP response sequence:
+
+201, 201, 201, 201,
+201, 409, 201, 409,
+201, 409, 201, 409
+
+Successful purchases: 8
+Rejected purchases: 4
+Unexpected responses: 0
+
+Generated order IDs:
+13, 19, 14, 20, 15, 16, 17, 18
+
+All successful purchases generated unique order IDs.
+
+Result: PASS
+
+
+TEST 8 - Order ID Uniqueness
+
+Order Replica 1:
+Total orders: 20
+Unique IDs: 20
+Duplicate IDs: 0
+
+Order Replica 2:
+Total orders: 20
+Unique IDs: 20
+Duplicate IDs: 0
+
+Result: PASS
+
+
+TEST 9 - Insufficient Stock
+
+Target: Order Replica 2
+Book ID: 5
+
+HTTP response: 409
+Error: Book is out of stock
+
+Result: PASS
+
+
+TEST 10 - Order Replica Failure
+
+Book ID: 6
+Initial quantity: 10
+
+Order Replica 2 was stopped.
+
+A purchase was submitted to Order Replica 1.
+
+HTTP response: 503
+Error: Order replica is unavailable or timed out
+
+Book quantity after failed purchase: 10
+
+The primary rejected the purchase without
+decrementing inventory.
+
+Order Replica 2 was restarted successfully.
+
+Health response:
+Replica: order-2
+Role: secondary
+Status: ok
+
+Result: PASS
+
+
+CONCLUSION
+
+Purchase requests submitted through either order
+replica were coordinated by the primary.
+
+Both order replicas stored matching order records.
+
+Concurrent purchase requests did not produce
+duplicate order IDs.
+
+The available inventory limited the number of
+successful purchases.
+
+An unavailable order replica caused a purchase
+to be rejected before inventory was modified.
+
+The current implementation does not provide
+automatic failover or durable recovery from
+failures occurring midway through replication.
+
+Supporting output:
+order-replication-logs.txt
+
+FINAL DATABASE VERIFICATION
+
+Catalog Replica 1:
+Book 5 quantity: 0
+Book 6 quantity: 10
+
+Catalog Replica 2:
+Book 5 quantity: 0
+Book 6 quantity: 10
+
+Catalog databases identical: True
+Order databases identical: True
+
+Result: PASS
+
+OVERALL RESULT: ALL TESTS PASSED
