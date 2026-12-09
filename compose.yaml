@@ -24,12 +24,14 @@ services:
     volumes:
       - ./replica-data/catalog-2:/app/data
       
-  # First order replica.
+  # Primary order replica coordinates purchases.
   order-1:
     build: ./order-service
     environment:
       PORT: "3002"
       REPLICA_ID: "order-1"
+      REPLICA_ROLE: "primary"
+      PEER_URL: http://order-2:3002
       CATALOG_URL: http://catalog-1:3001
     volumes:
       - ./replica-data/order-1:/app/data
@@ -37,12 +39,14 @@ services:
       - catalog-1
       - catalog-2
 
-  # Second order replica using the same source code.
+  # Secondary order replica receives replicated orders.
   order-2:
     build: ./order-service
     environment:
       PORT: "3002"
       REPLICA_ID: "order-2"
+      REPLICA_ROLE: "secondary"
+      PRIMARY_URL: http://order-1:3002
       CATALOG_URL: http://catalog-1:3001
     volumes:
       - ./replica-data/order-2:/app/data
