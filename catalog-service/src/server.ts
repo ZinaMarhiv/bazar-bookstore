@@ -6,16 +6,21 @@ import {
 } from "./catalog.js";
 
 const app = express();
-const port = 3001;
 
+
+const port = Number(process.env.PORT) || 3001;
+const replicaId = process.env.REPLICA_ID || "catalog-1";
 app.use(express.json());
 
 app.get("/health", (_req, res) => {
   res.json({
     service: "catalog",
+    replica: replicaId,
     status: "ok"
   });
 });
+
+
 
 app.get("/search/:topic", async (req, res) => {
   try {
@@ -129,5 +134,5 @@ app.put("/update/:id", async (req, res) => {
 });
 
 app.listen(port, "0.0.0.0", () => {
-  console.log(`Catalog service listening on port ${port}`);
+  console.log(`[${replicaId}] Catalog service listening on port ${port}`);
 });

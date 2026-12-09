@@ -11,11 +11,14 @@ import { saveOrder } from "./orderStore.js";
 const app = express();
 const PORT = Number(process.env.PORT) || 3002;
 
+
+const replicaId = process.env.REPLICA_ID || "order-1";
 app.use(express.json());
 
 app.get("/health", (_req: Request, res: Response) => {
   res.status(200).json({
     service: "order-service",
+    replica: replicaId,
     status: "ok",
   });
 });
@@ -91,5 +94,5 @@ app.post("/purchase/:id", async (req: Request, res: Response) => {
 });
 
 app.listen(PORT, "0.0.0.0", () => {
-  console.log(`Order Service running on port ${PORT}`);
+  console.log(`[${replicaId}] Order Service running on port ${PORT}`);
 });
