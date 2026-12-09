@@ -54,13 +54,13 @@ services:
       - catalog-1
       - catalog-2
 
-  # The frontend remains a single instance.
+  # Single frontend with round-robin load balancing.
   frontend:
     build: ./frontend-service
     environment:
       PORT: "3000"
-      CATALOG_URL: http://catalog-1:3001
-      ORDER_URL: http://order-1:3002
+      CATALOG_URLS: "http://catalog-1:3001,http://catalog-2:3001"
+      ORDER_URLS: "http://order-1:3002,http://order-2:3002"
     ports:
       - "127.0.0.1:3000:3000"
     depends_on:

@@ -15,7 +15,9 @@ export async function callBackend(
   try {
     const response = await fetch(`${baseUrl}${route}`, {
       method,
-      signal: AbortSignal.timeout(5000)
+      signal: AbortSignal.timeout(
+  method === "POST" ? 20000 : 5000
+)
     });
 
     const body: unknown = await response.json();
