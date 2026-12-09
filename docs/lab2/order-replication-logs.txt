@@ -1,0 +1,52 @@
+﻿order-1-1  | [order-1] Order Service running on port 3002
+order-1-1  | [order-1] Replicating order 11 to peer
+order-1-1  | [order-1] Peer acknowledged order 11
+order-1-1  | [order-1] bought book How to finish Project 3 on time
+order-1-1  | [order-1] Replicating order 12 to peer
+order-1-1  | [order-1] Peer acknowledged order 12
+order-2-1  | [order-2] Order Service running on port 3002
+order-2-1  | [order-2] Applied replicated order 11
+order-2-1  | [order-2] Forwarding purchase of book 5 to primary
+order-2-1  | [order-2] Applied replicated order 12
+order-2-1  | [order-2] Forwarding purchase of book 999 to primary
+order-2-1  | [order-2] Forwarding purchase of book 5 to primary
+order-1-1  | [order-1] bought book How to finish Project 3 on time
+order-2-1  | [order-2] Forwarding purchase of book 5 to primary
+order-1-1  | [order-1] Replicating order 13 to peer
+order-2-1  | [order-2] Forwarding purchase of book 5 to primary
+order-1-1  | [order-1] Peer acknowledged order 13
+order-1-1  | [order-1] bought book How to finish Project 3 on time
+order-2-1  | [order-2] Forwarding purchase of book 5 to primary
+order-2-1  | [order-2] Forwarding purchase of book 5 to primary
+order-2-1  | [order-2] Forwarding purchase of book 5 to primary
+order-1-1  | [order-1] Replicating order 14 to peer
+order-1-1  | [order-1] Peer acknowledged order 14
+order-2-1  | [order-2] Applied replicated order 13
+order-1-1  | [order-1] bought book How to finish Project 3 on time
+order-2-1  | [order-2] Applied replicated order 14
+order-2-1  | [order-2] Applied replicated order 15
+order-1-1  | [order-1] Replicating order 15 to peer
+order-2-1  | [order-2] Applied replicated order 16
+order-2-1  | [order-2] Applied replicated order 17
+order-1-1  | [order-1] Peer acknowledged order 15
+order-1-1  | [order-1] bought book How to finish Project 3 on time
+order-2-1  | [order-2] Applied replicated order 18
+order-2-1  | [order-2] Applied replicated order 19
+order-2-1  | [order-2] Applied replicated order 20
+order-2-1  | [order-2] Forwarding purchase of book 5 to primary
+order-2-1  | [order-2] Order Service running on port 3002
+order-1-1  | [order-1] Replicating order 16 to peer
+order-1-1  | [order-1] Peer acknowledged order 16
+order-1-1  | [order-1] bought book How to finish Project 3 on time
+order-1-1  | [order-1] Replicating order 17 to peer
+order-1-1  | [order-1] Peer acknowledged order 17
+order-1-1  | [order-1] bought book How to finish Project 3 on time
+order-1-1  | [order-1] Replicating order 18 to peer
+order-1-1  | [order-1] Peer acknowledged order 18
+order-1-1  | [order-1] bought book How to finish Project 3 on time
+order-1-1  | [order-1] Replicating order 19 to peer
+order-1-1  | [order-1] Peer acknowledged order 19
+order-1-1  | [order-1] bought book How to finish Project 3 on time
+order-1-1  | [order-1] Replicating order 20 to peer
+order-1-1  | [order-1] Peer acknowledged order 20
+order-1-1  | [order-1] bought book How to finish Project 3 on time

@@ -69,14 +69,38 @@ Each successful purchase creates an order and decreases stock by one.
 
 ## Persistent data
 
-Catalog and order data are stored in:
+The original database files are used as initialization data:
 
 - `catalog-service/data/catalog.json`
 - `order-service/data/orders.json`
 
-Docker Compose bind-mounts these directories into the containers.
-Data survives container removal and recreation. Test purchases also
-modify these files in the host working directory.
+Lab 2 uses four independent runtime databases:
+
+- `replica-data/catalog-1/catalog.json`
+- `replica-data/catalog-2/catalog.json`
+- `replica-data/order-1/orders.json`
+- `replica-data/order-2/orders.json`
+
+Docker Compose bind-mounts a separate data directory
+into each backend replica.
+
+Runtime data survives container removal and recreation
+and is excluded from Git.
+
+The initialization script creates missing databases
+without overwriting existing data.
+
+To reset all runtime databases for a new experiment,
+stop the containers first and run:
+
+```powershell
+docker compose down
+.\scripts\initialize-data.ps1 -Reset
+docker compose up -d
+```
+
+Resetting the databases discards runtime inventory changes
+and purchase history.
 
 ## Verified checks
 
@@ -93,3 +117,11 @@ modify these files in the host working directory.
 
 - `docs/catalog-api.md`: catalog API documentation and validation results.
 - The `docs` directory is also intended for the design report and demonstration output.
+- `docs/lab2/catalog-replication-results.txt`: catalog
+  replication and concurrency test results.
+- `docs/lab2/catalog-replication-logs.txt`: supporting
+  catalog service logs.
+
+- `docs/lab2/order-replication-results.txt`: order replication,
+  concurrent purchase, unique order ID, and failure handling tests.
+- `docs/lab2/order-replication-logs.txt`: supporting order service logs.
