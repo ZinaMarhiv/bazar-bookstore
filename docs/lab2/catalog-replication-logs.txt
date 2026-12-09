@@ -1,0 +1,179 @@
+﻿LAB 2 - SUPPLEMENTARY CATALOG REPLICATION LOGS
+
+Source: integration-logs.txt
+Collected during the final integration experiment.
+
+catalog-2-1  | 2026-12-09T16:59:16.176946545Z [catalog-2] Catalog service listening on port 3001
+catalog-2-1  | 2026-12-09T16:59:28.646228398Z Search results: [
+catalog-2-1  | 2026-12-09T16:59:28.646245590Z   {
+catalog-2-1  | 2026-12-09T16:59:28.646247091Z     id: 3,
+catalog-2-1  | 2026-12-09T16:59:28.646248224Z     title: 'Xen and the Art of Surviving Undergraduate School.'
+catalog-2-1  | 2026-12-09T16:59:28.646249322Z   },
+catalog-2-1  | 2026-12-09T16:59:28.646250402Z   { id: 4, title: 'Cooking for the Impatient Undergrad.' },
+catalog-2-1  | 2026-12-09T16:59:28.646251372Z   { id: 6, title: 'Why theory classes are so hard.' },
+catalog-2-1  | 2026-12-09T16:59:28.646252452Z   { id: 7, title: 'Spring in the Pioneer Valley' }
+catalog-2-1  | 2026-12-09T16:59:28.646253459Z ]
+catalog-2-1  | 2026-12-09T16:59:28.807337089Z [catalog-2] Book information: {
+catalog-1-1  | 2026-12-09T16:59:16.184188656Z [catalog-1] Catalog service listening on port 3001
+catalog-2-1  | 2026-12-09T16:59:28.807348402Z   id: 5,
+catalog-1-1  | 2026-12-09T16:59:28.623103098Z Search results: [
+catalog-2-1  | 2026-12-09T16:59:28.807349823Z   title: 'How to finish Project 3 on time',
+catalog-2-1  | 2026-12-09T16:59:28.807351078Z   topic: 'distributed systems',
+catalog-2-1  | 2026-12-09T16:59:28.807352040Z   quantity: 10,
+catalog-1-1  | 2026-12-09T16:59:28.623121212Z   {
+catalog-1-1  | 2026-12-09T16:59:28.623122806Z     id: 1,
+catalog-1-1  | 2026-12-09T16:59:28.623123917Z     title: 'How to get a good grade in DOS in 40 minutes a day.'
+catalog-1-1  | 2026-12-09T16:59:28.623125002Z   },
+catalog-1-1  | 2026-12-09T16:59:28.623125919Z   { id: 2, title: 'RPCs for Noobs.' },
+catalog-2-1  | 2026-12-09T16:59:28.807353033Z   price: 45
+catalog-2-1  | 2026-12-09T16:59:28.807353951Z }
+catalog-2-1  | 2026-12-09T16:59:28.887484931Z [catalog-2] Applied replicated update for book 5
+catalog-2-1  | 2026-12-09T16:59:28.919502688Z [catalog-2] Book information: {
+catalog-2-1  | 2026-12-09T16:59:28.919522319Z   id: 5,
+catalog-2-1  | 2026-12-09T16:59:28.919523984Z   title: 'How to finish Project 3 on time',
+catalog-2-1  | 2026-12-09T16:59:28.919525136Z   topic: 'distributed systems',
+catalog-1-1  | 2026-12-09T16:59:28.623126876Z   { id: 5, title: 'How to finish Project 3 on time' }
+catalog-1-1  | 2026-12-09T16:59:28.623127849Z ]
+catalog-1-1  | 2026-12-09T16:59:28.658113428Z Search results: []
+catalog-2-1  | 2026-12-09T16:59:28.919526173Z   quantity: 3,
+catalog-1-1  | 2026-12-09T16:59:28.855609110Z [Cache Coordination] Invalidated book 5 in 32.793 ms
+catalog-1-1  | 2026-12-09T16:59:28.855630806Z [Consistency] Cache acknowledged invalidation for book 5
+catalog-1-1  | 2026-12-09T16:59:28.855632349Z [catalog-1] Replicating book 5 to peer
+catalog-2-1  | 2026-12-09T16:59:28.919527115Z   price: 45
+catalog-2-1  | 2026-12-09T16:59:28.919528031Z }
+catalog-1-1  | 2026-12-09T16:59:28.889111185Z [catalog-1] Peer acknowledged book 5
+catalog-1-1  | 2026-12-09T16:59:28.907467996Z [Consistency] Both catalog databases updated for book 5
+catalog-1-1  | 2026-12-09T16:59:28.910218222Z [Cache Coordination] Completed book 5 in 2.555 ms
+catalog-1-1  | 2026-12-09T16:59:28.910358000Z Updated book: {
+catalog-2-1  | 2026-12-09T16:59:28.974487287Z [catalog-2] Applied replicated update for book 5
+catalog-2-1  | 2026-12-09T16:59:29.107997772Z [catalog-2] Applied replicated update for book 5
+catalog-2-1  | 2026-12-09T16:59:29.237127051Z [catalog-2] Applied replicated update for book 5
+catalog-1-1  | 2026-12-09T16:59:28.910365999Z   id: 5,
+catalog-1-1  | 2026-12-09T16:59:28.910367376Z   title: 'How to finish Project 3 on time',
+catalog-1-1  | 2026-12-09T16:59:28.910368482Z   topic: 'distributed systems',
+catalog-1-1  | 2026-12-09T16:59:28.910369455Z   quantity: 3,
+catalog-1-1  | 2026-12-09T16:59:28.910370374Z   price: 45
+catalog-1-1  | 2026-12-09T16:59:28.910371281Z }
+catalog-1-1  | 2026-12-09T16:59:28.939230245Z [catalog-1] Book information: {
+catalog-1-1  | 2026-12-09T16:59:28.939245794Z   id: 5,
+catalog-1-1  | 2026-12-09T16:59:28.939247496Z   title: 'How to finish Project 3 on time',
+catalog-1-1  | 2026-12-09T16:59:28.939248684Z   topic: 'distributed systems',
+catalog-1-1  | 2026-12-09T16:59:28.939249688Z   quantity: 3,
+catalog-1-1  | 2026-12-09T16:59:28.939250616Z   price: 45
+catalog-1-1  | 2026-12-09T16:59:28.939251516Z }
+catalog-1-1  | 2026-12-09T16:59:28.951830770Z [Cache Coordination] Invalidated book 5 in 1.999 ms
+catalog-1-1  | 2026-12-09T16:59:28.951851876Z [Consistency] Cache acknowledged invalidation for book 5
+catalog-1-1  | 2026-12-09T16:59:28.951853686Z [catalog-1] Replicating book 5 to peer
+catalog-1-1  | 2026-12-09T16:59:28.975786253Z [catalog-1] Peer acknowledged book 5
+catalog-1-1  | 2026-12-09T16:59:28.992123137Z [Consistency] Both catalog databases updated for book 5
+catalog-1-1  | 2026-12-09T16:59:28.994707253Z [Cache Coordination] Completed book 5 in 2.381 ms
+catalog-1-1  | 2026-12-09T16:59:28.994718440Z Updated book: {
+catalog-1-1  | 2026-12-09T16:59:28.994720391Z   id: 5,
+catalog-1-1  | 2026-12-09T16:59:28.994721866Z   title: 'How to finish Project 3 on time',
+catalog-1-1  | 2026-12-09T16:59:28.994723205Z   topic: 'distributed systems',
+catalog-1-1  | 2026-12-09T16:59:28.994724484Z   quantity: 2,
+catalog-1-1  | 2026-12-09T16:59:28.994737331Z   price: 45
+catalog-1-1  | 2026-12-09T16:59:28.994738697Z }
+catalog-1-1  | 2026-12-09T16:59:29.071638558Z [catalog-1] Book information: {
+catalog-1-1  | 2026-12-09T16:59:29.071678725Z   id: 5,
+catalog-1-1  | 2026-12-09T16:59:29.071683091Z   title: 'How to finish Project 3 on time',
+catalog-1-1  | 2026-12-09T16:59:29.071686221Z   topic: 'distributed systems',
+catalog-1-1  | 2026-12-09T16:59:29.071689291Z   quantity: 2,
+catalog-1-1  | 2026-12-09T16:59:29.071692155Z   price: 45
+catalog-1-1  | 2026-12-09T16:59:29.071694843Z }
+catalog-1-1  | 2026-12-09T16:59:29.084599359Z [Cache Coordination] Invalidated book 5 in 2.179 ms
+catalog-1-1  | 2026-12-09T16:59:29.084611987Z [Consistency] Cache acknowledged invalidation for book 5
+catalog-1-1  | 2026-12-09T16:59:29.084613578Z [catalog-1] Replicating book 5 to peer
+catalog-1-1  | 2026-12-09T16:59:29.111076359Z [catalog-1] Peer acknowledged book 5
+catalog-1-1  | 2026-12-09T16:59:29.142969324Z [Consistency] Both catalog databases updated for book 5
+catalog-1-1  | 2026-12-09T16:59:29.146724049Z [Cache Coordination] Completed book 5 in 3.686 ms
+catalog-1-1  | 2026-12-09T16:59:29.146806507Z Updated book: {
+catalog-1-1  | 2026-12-09T16:59:29.146815796Z   id: 5,
+catalog-1-1  | 2026-12-09T16:59:29.146817234Z   title: 'How to finish Project 3 on time',
+catalog-1-1  | 2026-12-09T16:59:29.146818388Z   topic: 'distributed systems',
+catalog-1-1  | 2026-12-09T16:59:29.146819397Z   quantity: 1,
+catalog-1-1  | 2026-12-09T16:59:29.146820656Z   price: 45
+catalog-1-1  | 2026-12-09T16:59:29.146821627Z }
+catalog-1-1  | 2026-12-09T16:59:29.211125613Z [catalog-1] Book information: {
+catalog-1-1  | 2026-12-09T16:59:29.211159115Z   id: 5,
+catalog-1-1  | 2026-12-09T16:59:29.211162856Z   title: 'How to finish Project 3 on time',
+catalog-1-1  | 2026-12-09T16:59:29.211165899Z   topic: 'distributed systems',
+catalog-1-1  | 2026-12-09T16:59:29.211168518Z   quantity: 1,
+catalog-1-1  | 2026-12-09T16:59:29.211171202Z   price: 45
+catalog-1-1  | 2026-12-09T16:59:29.211173499Z }
+catalog-1-1  | 2026-12-09T16:59:29.220480300Z [Cache Coordination] Invalidated book 5 in 2.448 ms
+catalog-1-1  | 2026-12-09T16:59:29.220506383Z [Consistency] Cache acknowledged invalidation for book 5
+catalog-1-1  | 2026-12-09T16:59:29.220508428Z [catalog-1] Replicating book 5 to peer
+catalog-1-1  | 2026-12-09T16:59:29.238306498Z [catalog-1] Peer acknowledged book 5
+catalog-1-1  | 2026-12-09T16:59:29.252358375Z [Consistency] Both catalog databases updated for book 5
+catalog-1-1  | 2026-12-09T16:59:29.254243288Z [Cache Coordination] Completed book 5 in 1.826 ms
+catalog-1-1  | 2026-12-09T16:59:29.254250638Z Updated book: {
+catalog-1-1  | 2026-12-09T16:59:29.254252034Z   id: 5,
+catalog-1-1  | 2026-12-09T16:59:29.254253136Z   title: 'How to finish Project 3 on time',
+catalog-1-1  | 2026-12-09T16:59:29.254254177Z   topic: 'distributed systems',
+catalog-1-1  | 2026-12-09T16:59:29.254255184Z   quantity: 0,
+catalog-1-1  | 2026-12-09T16:59:29.254256131Z   price: 45
+catalog-1-1  | 2026-12-09T16:59:29.254257143Z }
+catalog-1-1  | 2026-12-09T16:59:29.303596508Z [catalog-1] Book information: {
+catalog-1-1  | 2026-12-09T16:59:29.303617752Z   id: 5,
+catalog-1-1  | 2026-12-09T16:59:29.303619174Z   title: 'How to finish Project 3 on time',
+catalog-1-1  | 2026-12-09T16:59:29.303620312Z   topic: 'distributed systems',
+catalog-1-1  | 2026-12-09T16:59:29.303621600Z   quantity: 0,
+catalog-1-1  | 2026-12-09T16:59:29.303622616Z   price: 45
+catalog-1-1  | 2026-12-09T16:59:29.303623592Z }
+catalog-1-1  | 2026-12-09T16:59:29.311935130Z [catalog-1] Book information: {
+catalog-1-1  | 2026-12-09T16:59:29.311957105Z   id: 5,
+catalog-1-1  | 2026-12-09T16:59:29.311959026Z   title: 'How to finish Project 3 on time',
+catalog-1-1  | 2026-12-09T16:59:29.311960384Z   topic: 'distributed systems',
+catalog-1-1  | 2026-12-09T16:59:29.311961593Z   quantity: 0,
+catalog-1-1  | 2026-12-09T16:59:29.311962725Z   price: 45
+catalog-1-1  | 2026-12-09T16:59:29.311963825Z }
+catalog-1-1  | 2026-12-09T16:59:29.319707269Z [catalog-1] Book information: {
+catalog-1-1  | 2026-12-09T16:59:29.319727571Z   id: 5,
+catalog-1-1  | 2026-12-09T16:59:29.319729047Z   title: 'How to finish Project 3 on time',
+catalog-1-1  | 2026-12-09T16:59:29.319730286Z   topic: 'distributed systems',
+catalog-1-1  | 2026-12-09T16:59:29.319731391Z   quantity: 0,
+catalog-1-1  | 2026-12-09T16:59:29.319732444Z   price: 45
+catalog-1-1  | 2026-12-09T16:59:29.319733398Z }
+catalog-1-1  | 2026-12-09T16:59:29.326538515Z [catalog-1] Book information: {
+catalog-1-1  | 2026-12-09T16:59:29.326553686Z   id: 5,
+catalog-1-1  | 2026-12-09T16:59:29.326555314Z   title: 'How to finish Project 3 on time',
+catalog-1-1  | 2026-12-09T16:59:29.326559068Z   topic: 'distributed systems',
+catalog-1-1  | 2026-12-09T16:59:29.326560103Z   quantity: 0,
+catalog-1-1  | 2026-12-09T16:59:29.326561050Z   price: 45
+catalog-1-1  | 2026-12-09T16:59:29.326562045Z }
+catalog-1-1  | 2026-12-09T16:59:29.336181346Z [catalog-1] Book information: {
+catalog-1-1  | 2026-12-09T16:59:29.336221002Z   id: 5,
+catalog-1-1  | 2026-12-09T16:59:29.336225836Z   title: 'How to finish Project 3 on time',
+catalog-1-1  | 2026-12-09T16:59:29.336228874Z   topic: 'distributed systems',
+catalog-1-1  | 2026-12-09T16:59:29.336231726Z   quantity: 0,
+catalog-1-1  | 2026-12-09T16:59:29.336234458Z   price: 45
+catalog-1-1  | 2026-12-09T16:59:29.336237110Z }
+catalog-1-1  | 2026-12-09T16:59:29.347525299Z [catalog-1] Book information: {
+catalog-1-1  | 2026-12-09T16:59:29.347549061Z   id: 5,
+catalog-1-1  | 2026-12-09T16:59:29.347550672Z   title: 'How to finish Project 3 on time',
+catalog-1-1  | 2026-12-09T16:59:29.347551814Z   topic: 'distributed systems',
+catalog-1-1  | 2026-12-09T16:59:29.347552776Z   quantity: 0,
+catalog-1-1  | 2026-12-09T16:59:29.347553785Z   price: 45
+catalog-1-1  | 2026-12-09T16:59:29.347554727Z }
+catalog-1-1  | 2026-12-09T16:59:29.357178663Z [catalog-1] Book information: {
+catalog-1-1  | 2026-12-09T16:59:29.357196737Z   id: 5,
+catalog-1-1  | 2026-12-09T16:59:29.357198338Z   title: 'How to finish Project 3 on time',
+catalog-1-1  | 2026-12-09T16:59:29.357207039Z   topic: 'distributed systems',
+catalog-1-1  | 2026-12-09T16:59:29.357208119Z   quantity: 0,
+catalog-1-1  | 2026-12-09T16:59:29.357209063Z   price: 45
+catalog-1-1  | 2026-12-09T16:59:29.357209960Z }
+catalog-1-1  | 2026-12-09T16:59:29.370859712Z [catalog-1] Book information: {
+catalog-1-1  | 2026-12-09T16:59:29.370882798Z   id: 5,
+catalog-1-1  | 2026-12-09T16:59:29.370884883Z   title: 'How to finish Project 3 on time',
+catalog-1-1  | 2026-12-09T16:59:29.370886208Z   topic: 'distributed systems',
+catalog-1-1  | 2026-12-09T16:59:29.370888260Z   quantity: 0,
+catalog-1-1  | 2026-12-09T16:59:29.370889801Z   price: 45
+catalog-1-1  | 2026-12-09T16:59:29.370891194Z }
+catalog-1-1  | 2026-12-09T16:59:29.385873886Z [catalog-1] Book information: {
+catalog-1-1  | 2026-12-09T16:59:29.385900316Z   id: 5,
+catalog-1-1  | 2026-12-09T16:59:29.385902572Z   title: 'How to finish Project 3 on time',
+catalog-1-1  | 2026-12-09T16:59:29.385904302Z   topic: 'distributed systems',
+catalog-1-1  | 2026-12-09T16:59:29.385906603Z   quantity: 0,
+catalog-1-1  | 2026-12-09T16:59:29.385908314Z   price: 45
+catalog-1-1  | 2026-12-09T16:59:29.385909633Z }
