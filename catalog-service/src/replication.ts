@@ -30,7 +30,8 @@ async function replicaRequest(
   baseUrl: string,
   route: string,
   method: "GET" | "PUT",
-  body?: unknown
+  body?: unknown,
+  timeout: number = 3000
 ): Promise<Book> {
 
   if (!baseUrl) {
@@ -51,7 +52,7 @@ async function replicaRequest(
       ...(body !== undefined
         ? { body: JSON.stringify(body) }
         : {}),
-      signal: AbortSignal.timeout(3000)
+      signal: AbortSignal.timeout(timeout)
     });
   } catch {
     throw new ReplicationError(
@@ -83,12 +84,13 @@ export async function forwardUpdate(
     `[${replicaId}] Forwarding update for book ${id} to primary`
   );
 
-  return replicaRequest(
-    primaryUrl,
-    `/update/${id}`,
-    "PUT",
-    changes
-  );
+return replicaRequest(
+  primaryUrl,
+  `/update/${id}`,
+  "PUT",
+  changes,
+  15000
+);
 }
 
 // Replicate the resulting absolute book state.
@@ -114,18 +116,5 @@ export async function replicateBook(
 
   console.log(
     `[${replicaId}] Peer acknowledged book ${book.id}`
-  );
-}
-
-// A secondary reads through the primary while replicated writes
-// are in progress, avoiding exposure of partially applied updates.
-export async function readFromPrimary(
-  id: number
-): Promise<Book> {
-
-  return replicaRequest(
-    primaryUrl,
-    `/info/${id}`,
-    "GET"
   );
 }

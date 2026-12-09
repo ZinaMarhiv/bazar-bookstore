@@ -1,0 +1,29 @@
+﻿
+catalog-1-1  | [Cache Coordination] Invalidated book 5 in 42.151 ms
+catalog-1-1  | [Cache Coordination] Completed book 5 in 3.166 ms
+catalog-1-1  | [Cache Coordination] Invalidated book 5 in 3.082 ms
+catalog-1-1  | [Cache Coordination] Completed book 5 in 2.113 ms
+catalog-1-1  | [Cache Coordination] Invalidated book 5 in 3.190 ms
+catalog-1-1  | [Cache Coordination] Completed book 5 in 2.228 ms
+catalog-1-1  | [Cache Coordination] Invalidated book 5 in 3.377 ms
+catalog-1-1  | [Cache Coordination] Completed book 5 in 1.627 ms
+catalog-1-1  | [Cache Coordination] Invalidated book 5 in 2.468 ms
+catalog-1-1  | [Cache Coordination] Completed book 5 in 1.389 ms
+catalog-1-1  | [Cache Coordination] Invalidated book 5 in 1.304 ms
+catalog-1-1  | [Cache Coordination] Completed book 5 in 2.041 ms
+catalog-1-1  | [Cache Coordination] Invalidated book 5 in 1.396 ms
+catalog-1-1  | [Cache Coordination] Completed book 5 in 4.440 ms
+catalog-1-1  | [Cache Coordination] Invalidated book 5 in 1.875 ms
+catalog-1-1  | [Cache Coordination] Completed book 5 in 2.144 ms
+catalog-1-1  | [Cache Coordination] Invalidated book 5 in 1.275 ms
+catalog-1-1  | [Cache Coordination] Completed book 5 in 1.624 ms
+catalog-1-1  | [Cache Coordination] Invalidated book 5 in 1.238 ms
+catalog-1-1  | [Cache Coordination] Completed book 5 in 1.367 ms
+catalog-1-1  | [Cache Coordination] Invalidated book 5 in 1.276 ms
+catalog-1-1  | [Cache Coordination] Completed book 5 in 1.804 ms
+catalog-1-1  | [Cache Coordination] Invalidated book 5 in 3.181 ms
+catalog-1-1  | [Cache Coordination] Completed book 5 in 1.785 ms
+catalog-1-1  | [Cache Coordination] Invalidated book 5 in 10.007 ms
+catalog-1-1  | [Cache Coordination] Completed book 5 in 2.099 ms
+
+

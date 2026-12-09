@@ -11,9 +11,9 @@ import {
   replicaId,
   replicaRole,
   isPrimary,
-  readFromPrimary,
   ReplicationError
 } from "./replication.js";
+
 import type { Book } from "./catalog.js";
 const app = express();
 
@@ -67,17 +67,6 @@ app.get("/info/:id", async (req, res) => {
   }
 
   try {
-
-    // Until frontend cache coordination is implemented,
-    // use the primary for authoritative secondary lookups.
-    if (!isPrimary) {
-
-      const book = await readFromPrimary(id);
-
-      res.json(book);
-
-      return;
-    }
 
     const books = await readCatalog();
 

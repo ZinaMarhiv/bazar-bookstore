@@ -42,6 +42,11 @@ const cacheEnabled =
 
 const bookCache =
   new BookCache(cacheEnabled);
+
+// Shared token for internal cache coordination requests.
+const internalToken =
+  process.env.INTERNAL_TOKEN || "";
+
 app.use(express.json());
 
 app.get("/health", (_req, res) => {
@@ -58,6 +63,116 @@ app.get("/cache/stats", (_req, res) => {
     bookCache.getStats()
   );
 });
+
+// Catalog calls this endpoint before database writes.
+app.post(
+  "/internal/cache/invalidate/:id",
+  (req, res) => {
+
+    if (
+      !internalToken ||
+      req.get("X-Internal-Token") !== internalToken
+    ) {
+
+      res.status(403).json({
+        error: "Internal request required"
+      });
+
+      return;
+    }
+
+    const id = Number(req.params.id);
+
+    const writeId = req.body?.writeId;
+
+    if (
+      !Number.isSafeInteger(id) ||
+      id <= 0 ||
+      typeof writeId !== "string" ||
+      writeId.length === 0
+    ) {
+
+      res.status(400).json({
+        error: "Invalid cache invalidation request"
+      });
+
+      return;
+    }
+
+    if (!bookCache.beginWrite(id, writeId)) {
+
+      res.status(409).json({
+        error: "Another update is in progress"
+      });
+
+      return;
+    }
+
+    console.log(
+      `[Cache INVALIDATE] Book ${id}, write=${writeId}`
+    );
+
+    res.status(200).json({
+      message: "Cache invalidated",
+      bookId: id
+    });
+  }
+);
+
+// Catalog calls this after both replica writes succeed.
+app.post(
+  "/internal/cache/complete/:id",
+  (req, res) => {
+
+    if (
+      !internalToken ||
+      req.get("X-Internal-Token") !== internalToken
+    ) {
+
+      res.status(403).json({
+        error: "Internal request required"
+      });
+
+      return;
+    }
+
+    const id = Number(req.params.id);
+
+    const writeId = req.body?.writeId;
+
+    if (
+      !Number.isSafeInteger(id) ||
+      id <= 0 ||
+      typeof writeId !== "string" ||
+      writeId.length === 0
+    ) {
+
+      res.status(400).json({
+        error: "Invalid completion request"
+      });
+
+      return;
+    }
+
+    if (!bookCache.endWrite(id, writeId)) {
+
+      res.status(409).json({
+        error: "No matching pending write"
+      });
+
+      return;
+    }
+
+    console.log(
+      `[Cache COMPLETE] Book ${id}, write=${writeId}`
+    );
+
+    res.status(200).json({
+      message: "Cache coordination completed",
+      bookId: id
+    });
+  }
+);
 
 // Distribute search requests across catalog replicas.
 app.get("/search/:topic", async (req, res) => {
@@ -103,6 +218,8 @@ app.get("/search/:topic", async (req, res) => {
 });
 
 // Check the cache before forwarding information requests.
+// Serve consistent book information from the cache
+// or from a selected catalog replica.
 app.get("/info/:id", async (req, res) => {
 
   const bookId = Number(req.params.id);
@@ -121,7 +238,23 @@ app.get("/info/:id", async (req, res) => {
 
   try {
 
-    // Step 1: Check the in-memory cache.
+    // Do not serve information during a replicated write.
+    if (bookCache.isWriting(bookId)) {
+
+      bookCache.recordBlockedLookup();
+
+      res.setHeader("X-Cache", "BLOCKED");
+
+      res.setHeader("Retry-After", "1");
+
+      res.status(503).json({
+        error: "Book update in progress; retry lookup"
+      });
+
+      return;
+    }
+
+    // Check whether a valid cached entry exists.
     const cachedBook = bookCache.get(bookId);
 
     if (cachedBook !== undefined) {
@@ -137,7 +270,10 @@ app.get("/info/:id", async (req, res) => {
       return;
     }
 
-    // Step 2: Cache miss or caching disabled.
+    // Remember the generation before contacting a replica.
+    const generation =
+      bookCache.getGeneration(bookId);
+
     const cacheStatus =
       bookCache.enabled ? "MISS" : "BYPASS";
 
@@ -147,7 +283,6 @@ app.get("/info/:id", async (req, res) => {
       `[Cache ${cacheStatus}] Book ${bookId}`
     );
 
-    // Step 3: Select a catalog replica.
     const target = catalogBalancer.next();
 
     console.log(
@@ -159,13 +294,35 @@ app.get("/info/:id", async (req, res) => {
       target
     );
 
-    // Step 4: Request the book from the backend.
     const result = await callBackend(
       target,
       `/info/${bookId}`
     );
 
-    // Step 5: Cache only successful book lookups.
+    // An invalidation may have arrived while the
+    // backend lookup was in progress.
+    if (
+      !bookCache.isCurrent(bookId, generation)
+    ) {
+
+      bookCache.recordDiscardedResponse();
+
+      console.log(
+        `[Cache DISCARD] Outdated lookup for book ${bookId}`
+      );
+
+      res.setHeader("X-Cache", "DISCARDED");
+
+      res.setHeader("Retry-After", "1");
+
+      res.status(503).json({
+        error: "Book changed during lookup; retry"
+      });
+
+      return;
+    }
+
+    // Store only successful and current responses.
     if (result.status === 200) {
 
       bookCache.set(
@@ -181,7 +338,6 @@ app.get("/info/:id", async (req, res) => {
       }
     }
 
-    // Step 6: Return the backend response.
     res.status(result.status).json(result.body);
 
   } catch (error) {
@@ -247,6 +403,64 @@ app.post("/purchase/:id", async (req, res) => {
 
     res.status(500).json({
       error: "Unable to process purchase"
+    });
+  }
+});
+// Forward inventory and price updates to a catalog replica.
+// Updates must never be served from the cache.
+app.put("/update/:id", async (req, res) => {
+
+  try {
+
+    const id =
+      encodeURIComponent(req.params.id);
+
+    const target = catalogBalancer.next();
+
+    res.setHeader("X-Cache", "BYPASS");
+
+    res.setHeader(
+      "X-Backend-Replica",
+      target
+    );
+
+    console.log(
+      `[Load Balancer] PUT /update/${id} -> ${target}`
+    );
+
+    const result = await callBackend(
+
+      target,
+
+      `/update/${id}`,
+
+      "PUT",
+
+      req.body
+    );
+
+    res.status(result.status).json(
+      result.body
+    );
+
+  } catch (error) {
+
+    if (error instanceof BackendError) {
+
+      res.status(error.status).json({
+        error: error.message
+      });
+
+      return;
+    }
+
+    console.error(
+      "Catalog update failed:",
+      error
+    );
+
+    res.status(500).json({
+      error: "Unable to update catalog"
     });
   }
 });
