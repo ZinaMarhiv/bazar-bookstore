@@ -12,3 +12,6 @@ dist/
 *.sqlite
 *.sqlite-shm
 *.sqlite-wal
+
+# Lab 2 replica runtime databases
+/replica-data/

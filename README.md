@@ -21,13 +21,16 @@ The frontend forwards search and information requests to the catalog,
 and purchase requests to the order service. The order service requests
 inventory updates from the catalog.
 
+
+
 ## Run with Docker
 
 Install and start Docker Desktop with Linux containers enabled.
 
-From the repository root:
+From the repository root, initialize the independent replica databases:
 
 ```powershell
+.\scripts\initialize-data.ps1
 docker compose up --build -d
 docker compose ps
 ```

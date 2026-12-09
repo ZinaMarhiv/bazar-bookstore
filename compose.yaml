@@ -1,29 +1,62 @@
 name: bazar-bookstore
 
 services:
-  catalog:
-    build: ./catalog-service
-    volumes:
-      - ./catalog-service/data:/app/data
 
-  order:
+  # First catalog replica.
+  catalog-1:
+    build: ./catalog-service
+    environment:
+      PORT: "3001"
+      REPLICA_ID: "catalog-1"
+    volumes:
+      - ./replica-data/catalog-1:/app/data
+
+  # Second catalog replica using the same source code.
+  catalog-2:
+    build: ./catalog-service
+    environment:
+      PORT: "3001"
+      REPLICA_ID: "catalog-2"
+    volumes:
+      - ./replica-data/catalog-2:/app/data
+
+  # First order replica.
+  order-1:
     build: ./order-service
     environment:
       PORT: "3002"
-      CATALOG_URL: http://catalog:3001
+      REPLICA_ID: "order-1"
+      CATALOG_URL: http://catalog-1:3001
     volumes:
-      - ./order-service/data:/app/data
+      - ./replica-data/order-1:/app/data
     depends_on:
-      - catalog
+      - catalog-1
+      - catalog-2
 
+  # Second order replica using the same source code.
+  order-2:
+    build: ./order-service
+    environment:
+      PORT: "3002"
+      REPLICA_ID: "order-2"
+      CATALOG_URL: http://catalog-1:3001
+    volumes:
+      - ./replica-data/order-2:/app/data
+    depends_on:
+      - catalog-1
+      - catalog-2
+
+  # The frontend remains a single instance.
   frontend:
     build: ./frontend-service
     environment:
       PORT: "3000"
-      CATALOG_URL: http://catalog:3001
-      ORDER_URL: http://order:3002
+      CATALOG_URL: http://catalog-1:3001
+      ORDER_URL: http://order-1:3002
     ports:
       - "127.0.0.1:3000:3000"
     depends_on:
-      - catalog
-      - order
+      - catalog-1
+      - catalog-2
+      - order-1
+      - order-2
