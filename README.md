@@ -179,6 +179,38 @@ and purchase history.
 - Five concurrent catalog decrements with three copies available produce
   three successes, two HTTP 409 rejections, and final stock zero.
 
+## Automated testing
+
+Run cache consistency unit tests:
+
+```powershell
+cd frontend-service
+npm ci
+npm run build
+cd ..
+node scripts/test-cache-consistency.mjs
+```
+
+Run the full integration test from a clean database state:
+
+```powershell
+docker compose down
+.\scripts\initialize-data.ps1 -Reset
+$env:CACHE_ENABLED = "true"
+docker compose up --build -d
+```
+
+Once the frontend health endpoint is responding:
+
+```powershell
+node scripts/test-integration.mjs
+```
+
+The integration test modifies inventory and order history.
+Reset the runtime databases before repeating the test.
+
+The reset operation discards previous runtime changes.
+
 ## Documentation
 
 - `docs/catalog-api.md`: catalog API documentation and validation results.
@@ -209,4 +241,14 @@ and purchase history.
 - `docs/lab2/cache-consistency-failure-logs.txt`: supporting
   logs for invalidation failure handling.
 - `docs/lab2/cache-coordination-timings.txt`: preliminary
-  invalidation and completion latency measurements.  
+  invalidation and completion latency measurements.
+- `scripts/test-cache-consistency.mjs`: deterministic
+  cache consistency unit tests.
+- `scripts/test-integration.mjs`: automated end-to-end
+  integration tests.
+- `docs/lab2/cache-consistency-unit-tests.txt`: cache
+  unit test output.
+- `docs/lab2/integration-results.txt`: automated
+  integration test results.
+- `docs/lab2/integration-logs.txt`: timestamped
+  service output from integration experiments.  

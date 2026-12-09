@@ -36,7 +36,7 @@ const catalogBalancer =
 const orderBalancer =
   new RoundRobinLoadBalancer(orderReplicas);
 // Enable caching through environment configuration.
-// Disabled by default until cache invalidation is implemented.
+// Docker Compose enables caching by default.
 const cacheEnabled =
   process.env.CACHE_ENABLED === "true";
 
