@@ -61,6 +61,7 @@ services:
       PORT: "3000"
       CATALOG_URLS: "http://catalog-1:3001,http://catalog-2:3001"
       ORDER_URLS: "http://order-1:3002,http://order-2:3002"
+      CACHE_ENABLED: "${CACHE_ENABLED:-false}"
     ports:
       - "127.0.0.1:3000:3000"
     depends_on:

@@ -67,6 +67,37 @@ Invoke-RestMethod -Method Post -Uri "http://localhost:3000/purchase/2"
 
 Each successful purchase creates an order and decreases stock by one.
 
+## Cache configuration
+
+The frontend includes an optional in-memory cache for
+book information requests (`GET /info/:id`).
+
+Enable caching:
+
+```powershell
+$env:CACHE_ENABLED = "true"
+docker compose up -d --no-deps --force-recreate frontend
+```
+
+Disable caching:
+
+```powershell
+$env:CACHE_ENABLED = "false"
+docker compose up -d --no-deps --force-recreate frontend
+```
+
+View cache statistics:
+
+```powershell
+Invoke-RestMethod "http://localhost:3000/cache/stats"
+```
+
+Caching is currently disabled by default until
+server-push cache invalidation is implemented.
+
+When caching is enabled, use read-only workloads
+until the cache consistency mechanism is completed.
+
 ## Persistent data
 
 The original database files are used as initialization data:
@@ -130,3 +161,9 @@ and purchase history.
   and concurrent round-robin load balancing tests.
 - `docs/lab2/load-balancing-logs.txt`: supporting
   frontend routing logs.
+- `docs/lab2/cache-results.txt`: in-memory caching,
+  cache hit/miss, concurrent lookup, and configuration tests.
+- `docs/lab2/cache-enabled-logs.txt`: frontend logs
+  with caching enabled.
+- `docs/lab2/cache-disabled-logs.txt`: frontend logs
+  with caching disabled.  
