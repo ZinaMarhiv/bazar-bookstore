@@ -63,16 +63,42 @@ docker compose down
 Run these commands in PowerShell:
 
 ```powershell
+# Frontend health
 Invoke-RestMethod "http://localhost:3000/health"
 
+# Search by topic
 Invoke-RestMethod "http://localhost:3000/search/distributed%20systems"
 
+# Retrieve book information
 Invoke-RestMethod "http://localhost:3000/info/2"
 
+# Purchase a book
 Invoke-RestMethod -Method Post -Uri "http://localhost:3000/purchase/2"
+
+# Replenish book inventory
+Invoke-RestMethod `
+    -Method Put `
+    -Uri "http://localhost:3000/update/5" `
+    -ContentType "application/json" `
+    -Body '{"quantityChange":5}'
+
+# Update a book price
+Invoke-RestMethod `
+    -Method Put `
+    -Uri "http://localhost:3000/update/5" `
+    -ContentType "application/json" `
+    -Body '{"price":60}'
+
+# Inspect cache statistics
+Invoke-RestMethod "http://localhost:3000/cache/stats"
 ```
 
-Each successful purchase creates an order and decreases stock by one.
+Each successful purchase creates an order and decreases
+stock by one.
+
+Successful stock and price updates invalidate the affected
+cache entry before modifying the replicated catalog databases.
+
 
 # Replenish book inventory
 Invoke-RestMethod `
@@ -170,14 +196,31 @@ and purchase history.
 
 ## Verified checks
 
-- All three Docker images build and services start.
-- Search and book information work through the frontend.
-- A purchase through the frontend creates an order and decreases stock by one.
-- Invalid and unknown purchase IDs return the expected error messages.
-- An unavailable order service produces HTTP 503 from the frontend.
-- Catalog stock and order history survive container removal and recreation.
-- Five concurrent catalog decrements with three copies available produce
-  three successes, two HTTP 409 rejections, and final stock zero.
+- All five Docker service instances build and start successfully.
+- All seven books are available through the frontend.
+- Catalog and order replicas maintain separate persistent databases.
+- Both catalog replicas independently process information lookups.
+- Round-robin routing distributes backend requests across replicas.
+- Successful purchases synchronize stock and order records.
+- Invalid requests and insufficient stock are rejected.
+- Cache hits avoid backend communication.
+- Purchases, price updates and stock updates invalidate cached information.
+- Cache invalidation is acknowledged before replicated database writes.
+- Unrelated cache entries remain available during book-specific updates.
+- An unavailable cache coordinator prevents catalog writes from proceeding.
+- Twelve deterministic cache consistency unit tests pass.
+- Fifteen automated end-to-end integration tests pass.
+- Ten concurrent purchase requests with three available copies produce
+  three successful purchases and seven HTTP 409 responses.
+- Concurrent purchases do not produce duplicate order IDs or negative stock.
+- Concurrent read/write experiments detected no stale successful lookups.
+- Both catalog databases and both order databases remain identical
+  after successful integrated workloads.
+- Both performance configurations complete 1,250 measured requests.
+- The warm-cache query workload achieves an observed 80.78%
+  reduction in average response time.
+- All four runtime databases survive container removal and recreation.
+- The frontend in-memory cache is cleared when its container is recreated.  
 
 ## Automated testing
 
@@ -226,6 +269,29 @@ Each configuration measures:
 
 Warm-up and preparation operations are excluded from
 the measured response times.
+
+### Performance graphs
+
+#### Information lookup latency
+
+![Information lookup latency](docs/lab2/performance/query-latency.png)
+
+#### Purchase latency
+
+![Purchase latency](docs/lab2/performance/purchase-latency.png)
+
+#### Lookup latency after invalidation
+
+![Lookup latency](docs/lab2/performance/cache-lookup-latency.png)
+
+#### Cache coordination overhead
+
+![Coordination overhead](docs/lab2/performance/coordination-overhead.png)
+
+Additional graphs:
+
+- [Query latency distribution](docs/lab2/performance/latency-distribution.png)
+- [Backend request reduction](docs/lab2/performance/backend-requests.png)
 
 ### Benchmark with caching disabled
 
@@ -371,3 +437,9 @@ in `docs/lab2/performance/`.
 - `docs/lab2/performance/`: raw measurements, statistical
   summaries, database verification, performance interpretation
   and graphs.
+- [Lab 1 design report](docs/BazarBookstore_Lab1_Report.pdf)
+- [Lab 2 design report](docs/BazarBookstore_Lab2_Report.pdf)
+- [Performance interpretation](docs/lab2/performance/performance-interpretation.txt)
+- [Performance statistical summary](docs/lab2/performance/summary.csv)
+- [Cache coordination summary](docs/lab2/performance/coordination-summary.csv)
+- [Replica persistence results](docs/lab2/persistence-results.txt)
