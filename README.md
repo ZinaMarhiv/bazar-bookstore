@@ -125,3 +125,8 @@ and purchase history.
 - `docs/lab2/order-replication-results.txt`: order replication,
   concurrent purchase, unique order ID, and failure handling tests.
 - `docs/lab2/order-replication-logs.txt`: supporting order service logs.
+
+- `docs/lab2/load-balancing-results.txt`: sequential
+  and concurrent round-robin load balancing tests.
+- `docs/lab2/load-balancing-logs.txt`: supporting
+  frontend routing logs.
