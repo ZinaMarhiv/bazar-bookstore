@@ -1,0 +1,457 @@
+LAB 2 - SERVER-PUSH CACHE CONSISTENCY TEST RESULTS
+
+Architecture:
+One frontend service
+Two catalog replicas
+Two order replicas
+
+Cache consistency: Server-push invalidation
+Write coordination: Catalog primary
+Communication: REST APIs
+Concurrency protection: Write-in-progress markers
+Stale-response protection: Generation counters
+Write identification: Unique write identifiers
+Replica synchronization: Synchronous replication
+
+The catalog primary requests cache invalidation before
+either catalog database is modified.
+
+After both database writes succeed, the primary sends
+a completion notification to the frontend.
+
+
+TEST 1 - Deployment and Initial Cache State
+
+All five Docker containers started successfully.
+
+Caching enabled: True
+
+Initial cache statistics:
+
+size: 0
+hits: 0
+misses: 0
+invalidations: 0
+evictions: 0
+blockedLookups: 0
+discardedResponses: 0
+pendingWriteIds: Empty
+
+Initial lookups:
+
+Book ID   Quantity   Price   Cache   Selected Replica
+5         10         45      MISS    catalog-1
+5         10         45      HIT     None
+6         10         50      MISS    catalog-2
+6         10         50      HIT     None
+
+Cache size: 2
+Hits: 2
+Misses: 2
+Cached book IDs: 5, 6
+
+Result: PASS
+
+
+TEST 2 - Purchase Through Primary Order Replica
+
+Operation: POST /purchase/5
+Generated order ID: 11
+
+Cache statistics immediately after purchase:
+
+size: 1
+invalidations: 1
+evictions: 1
+cachedBookIds: 6
+pendingWriteIds: Empty
+
+Subsequent lookups:
+
+Book ID   Quantity   Price   Cache
+5         9          45      MISS
+5         9          45      HIT
+6         10         50      HIT
+
+Book 5 was invalidated and retrieved again with
+the updated quantity.
+
+Book 6 remained cached.
+
+Result: PASS
+
+
+TEST 3 - Purchase Through Secondary Order Replica
+
+Selected backend: http://order-2:3002
+Cache status: BYPASS
+Generated order ID: 12
+Purchase price: 45
+
+Timestamp:
+2026-12-09T16:28:31.451Z
+
+Subsequent lookups:
+
+Book ID   Quantity   Price   Cache
+5         8          45      MISS
+5         8          45      HIT
+
+The purchase forwarded by the secondary order replica
+correctly triggered catalog cache invalidation.
+
+Result: PASS
+
+
+TEST 4 - Stock Replenishment
+
+Operation: PUT /update/5
+Request body: {"quantityChange":5}
+
+Previous quantity: 8
+Updated quantity: 13
+
+Cache statistics immediately after update:
+
+size: 1
+invalidations: 3
+evictions: 3
+cachedBookIds: 6
+pendingWriteIds: Empty
+
+Subsequent lookups:
+
+Quantity: 13
+First lookup: MISS
+Second lookup: HIT
+
+Result: PASS
+
+
+TEST 5 - Price Update
+
+Operation: PUT /update/5
+Request body: {"price":60}
+
+Previous price: 45
+Updated price: 60
+Quantity: 13
+
+Subsequent lookups:
+
+Quantity   Price   Cache
+13         60      MISS
+13         60      HIT
+
+Both stock and price information were consistent
+with the updated catalog state.
+
+Result: PASS
+
+
+TEST 6 - Rejected Inventory Update
+
+Operation: PUT /update/5
+Request body: {"quantityChange":-20}
+
+Available quantity: 13
+
+HTTP status: 409
+
+Error:
+Insufficient stock or invalid resulting quantity
+
+Subsequent lookup:
+
+Quantity: 13
+Price: 60
+Cache: HIT
+
+The rejected update did not invalidate the existing
+valid cache entry.
+
+Result: PASS
+
+
+TEST 7 - Accumulated Cache Statistics
+
+Successful purchases: 2
+Successful manual updates: 2
+
+Actual cache statistics:
+
+enabled: True
+size: 2
+hits: 8
+misses: 6
+hitRate: 57.14285714285714%
+invalidations: 4
+evictions: 4
+blockedLookups: 0
+discardedResponses: 0
+cachedBookIds: 6, 5
+pendingWriteIds: Empty
+
+All four successful modifications caused invalidation.
+
+Result: PASS
+
+
+TEST 8 - Internal Endpoint Protection
+
+An invalidation request was submitted without
+the required internal token.
+
+HTTP status: 403
+
+Error:
+Internal request required
+
+Result: PASS
+
+
+TEST 9 - Independent Catalog Reads
+
+Both catalog replicas produced local book information
+processing messages in their service logs:
+
+[catalog-1] Book information:
+[catalog-2] Book information:
+
+Catalog Replica 2 no longer forwards all information
+lookups to the primary.
+
+Both replicas can process catalog lookup requests
+using their independent database files.
+
+Result: PASS
+
+
+TEST 10 - Concurrent Reads and Purchases
+
+Initial Book 5 quantity: 13
+Book 5 price: 60
+
+Concurrent purchase requests: 8
+Lookup requests: 100
+
+Actual results:
+
+Successful purchases: 8
+Failed purchases: 0
+
+Total lookups: 100
+Successful lookups: 60
+Blocked lookups: 40
+Discarded lookups: 0
+
+Unexpected lookup errors: 0
+Stale successful lookups: 0
+Invalid successful lookups: 0
+
+Final lookup:
+
+HTTP status: 200
+Cache status: MISS
+Book ID: 5
+Quantity: 5
+Price: 60
+
+Actual accumulated cache statistics:
+
+enabled: True
+size: 2
+hits: 61
+misses: 14
+hitRate: 81.33333333333333%
+invalidations: 12
+evictions: 12
+blockedLookups: 40
+discardedResponses: 0
+cachedBookIds: 6, 5
+pendingWriteIds: Empty
+
+The write-in-progress mechanism temporarily rejected
+lookups that conflicted with replicated writes.
+
+No stale successful lookup was detected by the
+experiment.
+
+The generation-based response-discarding mechanism
+was not triggered during this particular workload.
+
+Result: PASS
+
+
+TEST 11 - Final Replica Database Consistency
+
+Catalog Replica 1:
+Book 5 quantity: 5
+Book 5 price: 60
+
+Catalog Replica 2:
+Book 5 quantity: 5
+Book 5 price: 60
+
+Order Replica 1:
+Total orders: 20
+Unique IDs: 20
+Duplicate IDs: 0
+
+Order Replica 2:
+Total orders: 20
+Unique IDs: 20
+Duplicate IDs: 0
+
+SHA256 database hash comparison:
+
+Catalog databases identical: True
+Order databases identical: True
+
+Result: PASS
+
+
+TEST 12 - Consistency With Caching Disabled
+
+Configuration:
+CACHE_ENABLED=false
+
+Initial lookup:
+
+Quantity: 5
+Price: 60
+Cache: BYPASS
+Selected replica: catalog-1
+
+Purchase operation:
+
+Generated order ID: 21
+
+Subsequent lookup:
+
+Quantity: 4
+Price: 60
+Cache: BYPASS
+Selected replica: catalog-2
+
+Actual cache statistics:
+
+enabled: False
+size: 0
+hits: 0
+misses: 0
+hitRate: 0
+invalidations: 1
+evictions: 0
+blockedLookups: 0
+discardedResponses: 0
+cachedBookIds: Empty
+pendingWriteIds: Empty
+
+Write coordination remained active even though
+caching was disabled.
+
+Result: PASS
+
+
+TEST 13 - Cache Invalidation Failure
+
+The frontend container was stopped.
+
+A request was submitted directly to Catalog Replica 1:
+
+Operation: PUT /update/5
+Request body: {"quantityChange":5}
+
+HTTP status: 503
+
+Error:
+Cache invalidation failed; no database write attempted
+
+Actual database state after the rejected update:
+
+Catalog Replica 1 quantity: 4
+Catalog Replica 2 quantity: 4
+
+The catalog did not modify either database without
+receiving cache invalidation acknowledgement.
+
+Result: PASS
+
+
+PRELIMINARY CACHE COORDINATION MEASUREMENTS
+
+Successful invalidation measurements: 13
+Successful completion measurements: 13
+
+Operation    Invalidation (ms)    Completion (ms)
+1            42.151               3.166
+2            3.082                2.113
+3            3.190                2.228
+4            3.377                1.627
+5            2.468                1.389
+6            1.304                2.041
+7            1.396                4.440
+8            1.875                2.144
+9            1.275                1.624
+10           1.238                1.367
+11           1.276                1.804
+12           3.181                1.785
+13           10.007               2.099
+
+These are preliminary measurements collected during
+functional consistency experiments.
+
+Formal performance measurements will be conducted
+separately using controlled workloads and warm-up
+requests.
+
+
+SUPPORTING PROGRAM OUTPUT
+
+cache-consistency-logs.txt
+File size: 48218 bytes
+
+cache-consistency-failure-logs.txt
+File size: 34596 bytes
+
+cache-coordination-timings.txt
+File size: 1753 bytes
+
+
+CONCLUSION
+
+Server-push cache invalidation was successfully
+integrated into the replicated catalog write path.
+
+Successful purchases, stock replenishment and price
+changes invalidated the affected cached information.
+
+Unrelated cached entries remained available.
+
+Subsequent lookups retrieved updated information
+before storing it again in the cache.
+
+Concurrent reads and purchases did not produce
+detected stale successful responses, negative stock
+or duplicate order IDs.
+
+Conflicting lookups were temporarily rejected to
+avoid inconsistent information during writes.
+
+Both catalog replicas independently processed
+lookup requests.
+
+Both catalog databases and both order databases
+were identical after the concurrent experiment.
+
+An unavailable frontend prevented a catalog write
+from proceeding without invalidation acknowledgement.
+
+The implementation assumes coordinated operation
+through the frontend and trusted internal services.
+
+It does not provide automatic failover or durable
+distributed transaction recovery.
+
+OVERALL RESULT: ALL PLANNED FUNCTIONAL TESTS PASSED

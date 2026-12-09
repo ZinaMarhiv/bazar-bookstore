@@ -28,7 +28,9 @@ async function catalogRequest(
   try {
     response = await fetch(`${CATALOG_URL}${path}`, {
       ...options,
-      signal: AbortSignal.timeout(5000),
+      signal: AbortSignal.timeout(
+        options?.method === "PUT" ? 10000 : 5000
+      ),
     });
   } catch {
     throw new CatalogRequestError(

@@ -8,6 +8,13 @@ import {
   ReplicationError
 } from "./replication.js";
 
+import { randomUUID } from "node:crypto";
+
+import {
+  invalidateCache,
+  completeCacheWrite
+} from "./cacheClient.js";
+
 export interface Book {
   id: number;
   title: string;
@@ -79,22 +86,30 @@ async function writeCatalog(books: Book[]): Promise<void> {
   await rename(temporaryPath, catalogPath);
 }
 
-// Coordinate an inventory or price update.
+// Coordinate inventory and price changes using replication
+// and server-push cache invalidation.
 export function updateBook(
+
   id: number,
+
   changes: CatalogUpdate
+
 ): Promise<Book> {
 
-  // The secondary must not calculate independent updates.
+  // All updates are coordinated by the catalog primary.
   if (!isPrimary) {
+
     return forwardUpdate(id, changes);
   }
 
   const operation = updateQueue.then(async () => {
 
     if (synchronizationFailed) {
+
       throw new CatalogError(
+
         503,
+
         "Catalog requires synchronization recovery"
       );
     }
@@ -106,6 +121,7 @@ export function updateBook(
     );
 
     if (!book) {
+
       throw new CatalogError(
         404,
         "Book not found"
@@ -119,8 +135,11 @@ export function updateBook(
       !Number.isSafeInteger(quantity) ||
       quantity < 0
     ) {
+
       throw new CatalogError(
+
         409,
+
         "Insufficient stock or invalid resulting quantity"
       );
     }
@@ -128,40 +147,88 @@ export function updateBook(
     book.quantity = quantity;
 
     if (changes.price !== undefined) {
+
       book.price = changes.price;
     }
 
+    // Identify this particular coordinated write.
+    const writeId = randomUUID();
+
     try {
 
-      // Synchronize the secondary before confirming success.
-      await replicateBook(book);
+      // STEP 1:
+      // The frontend must acknowledge invalidation
+      // before either replica writes its database.
+      await invalidateCache(id, writeId);
 
-      // Persist the same state on the primary.
-      await writeCatalog(books);
+      console.log(
+        `[Consistency] Cache acknowledged invalidation for book ${id}`
+      );
 
     } catch (error) {
 
-      // A network or storage failure may leave replicas
-      // inconsistent. Stop accepting further writes.
+      // No database write has been attempted.
+      // The frontend may nevertheless have received
+      // the invalidation before communication failed.
       synchronizationFailed = true;
 
       console.error(
-        "Catalog synchronization failed:",
+        "Cache invalidation failed:",
         error
       );
 
       throw new ReplicationError(
+
         503,
-        "Catalog replication failed; recovery required"
+
+        "Cache invalidation failed; no database write attempted"
+      );
+    }
+
+    try {
+
+      // STEP 2:
+      // Synchronize the secondary catalog.
+      await replicateBook(book);
+
+      // STEP 3:
+      // Save the same state on the primary.
+      await writeCatalog(books);
+
+      console.log(
+        `[Consistency] Both catalog databases updated for book ${id}`
+      );
+
+      // STEP 4:
+      // Allow new frontend lookups.
+      await completeCacheWrite(id, writeId);
+
+    } catch (error) {
+
+      synchronizationFailed = true;
+
+      // Do not release the pending-write marker when
+      // the synchronization outcome is uncertain.
+      console.error(
+        "Catalog consistency operation failed:",
+        error
+      );
+
+      throw new ReplicationError(
+
+        503,
+
+        "Catalog consistency failed; recovery required"
       );
     }
 
     return book;
   });
 
-  // Keep the queue usable after ordinary validation errors.
   updateQueue = operation.then(
+
     () => undefined,
+
     () => undefined
   );
 

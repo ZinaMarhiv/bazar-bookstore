@@ -11,17 +11,24 @@ Distributed Operating Systems lab project built by a two-person team.
 
 ## Services
 
-| Service | Responsibility | Container port |
-| --- | --- | --- |
-| frontend-service | Public API gateway | 3000 |
-| catalog-service | Book catalog and inventory | 3001 |
-| order-service | Purchase processing and order history | 3002 |
+| Service | Responsibility | Instances | Container port |
+| --- | --- | --- | --- |
+| frontend-service | Public API, load balancing and in-memory caching | 1 | 3000 |
+| catalog-service | Book catalog, inventory and database replication | 2 | 3001 |
+| order-service | Purchase processing and order replication | 2 | 3002 |
 
-The frontend forwards search and information requests to the catalog,
-and purchase requests to the order service. The order service requests
-inventory updates from the catalog.
+The frontend uses round-robin load balancing to distribute
+backend requests across catalog and order replicas.
 
+Successful book information lookups are cached in memory.
+Cache hits avoid backend communication.
 
+Catalog and order writes are coordinated by their
+respective primary replicas and synchronously replicated
+using internal REST APIs.
+
+Catalog writes trigger server-push cache invalidation
+before either catalog database is modified.
 
 ## Run with Docker
 
@@ -67,6 +74,23 @@ Invoke-RestMethod -Method Post -Uri "http://localhost:3000/purchase/2"
 
 Each successful purchase creates an order and decreases stock by one.
 
+# Replenish book inventory
+Invoke-RestMethod `
+    -Method Put `
+    -Uri "http://localhost:3000/update/5" `
+    -ContentType "application/json" `
+    -Body '{"quantityChange":5}'
+
+# Update a book price
+Invoke-RestMethod `
+    -Method Put `
+    -Uri "http://localhost:3000/update/5" `
+    -ContentType "application/json" `
+    -Body '{"price":60}'
+
+# Inspect cache statistics
+Invoke-RestMethod "http://localhost:3000/cache/stats"
+
 ## Cache configuration
 
 The frontend includes an optional in-memory cache for
@@ -92,11 +116,22 @@ View cache statistics:
 Invoke-RestMethod "http://localhost:3000/cache/stats"
 ```
 
-Caching is currently disabled by default until
-server-push cache invalidation is implemented.
+Caching is enabled by default in Docker Compose.
 
-When caching is enabled, use read-only workloads
-until the cache consistency mechanism is completed.
+The catalog primary invalidates cached information
+before performing replicated database writes.
+
+The frontend temporarily blocks conflicting lookups
+while a book update is in progress.
+
+Generation counters prevent responses from older
+lookup operations from repopulating the cache.
+
+Conflicting lookups may return HTTP 503 with a
+Retry-After header.
+
+Cache coordination remains active when caching is
+disabled to preserve consistency between replicas.
 
 ## Persistent data
 
@@ -166,4 +201,12 @@ and purchase history.
 - `docs/lab2/cache-enabled-logs.txt`: frontend logs
   with caching enabled.
 - `docs/lab2/cache-disabled-logs.txt`: frontend logs
-  with caching disabled.  
+  with caching disabled.
+- `docs/lab2/cache-consistency-results.txt`: server-push
+  invalidation, concurrent read/write and consistency tests.
+- `docs/lab2/cache-consistency-logs.txt`: supporting
+  service logs for cache consistency experiments.
+- `docs/lab2/cache-consistency-failure-logs.txt`: supporting
+  logs for invalidation failure handling.
+- `docs/lab2/cache-coordination-timings.txt`: preliminary
+  invalidation and completion latency measurements.  
