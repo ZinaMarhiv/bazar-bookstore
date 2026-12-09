@@ -1,0 +1,3 @@
+mode,samples,invalidationMs,completionMs,combinedMs,combinedP95Ms,percentageOfPurchase
+disabled,100,1.734,2.045,3.779,5.739,3.32
+enabled,100,1.667,1.699,3.366,4.725,3.36

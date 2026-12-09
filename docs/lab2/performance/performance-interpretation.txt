@@ -1,0 +1,69 @@
+BAZAR BOOKSTORE - PERFORMANCE EVALUATION INTERPRETATION
+
+Methodology
+Two sequential benchmark runs were conducted on the same Windows host
+(Node.js v24.21.0), with five Docker containers and identical seed data.
+Caching was disabled in the first run and enabled in the second.
+Both configurations retained synchronous replication and cache coordination.
+Warm-up requests and stock preparation were excluded from measured latency.
+Each run recorded 1,250 requests: 1,000 information lookups, 100 purchases,
+50 repeated lookups, 50 inventory updates and 50 post-invalidation lookups.
+Client-observed latency includes HTTP communication and JSON parsing.
+
+Results (milliseconds)
+Operation                    Disabled mean  Enabled mean  Disabled P95  Enabled P95
+Query                              8.663         1.665        14.223        2.572
+Purchase                         113.755       100.080       154.775      134.682
+Repeated lookup                    8.498         1.964        11.061        3.680
+Inventory update                  53.175        52.738        65.710       62.719
+Post-invalidation lookup           8.932         9.269        11.515       12.745
+
+The warm-cache query workload achieved an 80.78% reduction in average
+latency and a 5.202x speedup. All 1,000 measured enabled-cache queries
+were hits; no catalog requests were forwarded, versus 1,000 when disabled.
+This is a warm-cache result, not a claim about arbitrary workloads.
+
+Average purchase latency was 12.02% lower in the enabled run. Purchases
+bypass the cache and perform replication and coordination in both modes.
+The observed difference cannot be attributed solely to caching because
+only one run per configuration was performed. Inventory update latency
+differed by only 0.82%.
+
+A repeated cached lookup averaged 1.964 ms. The first lookup following
+invalidation averaged 9.269 ms, approximately 7.305 ms more (4.72x).
+This reflects the need to retrieve fresh data from a catalog replica
+and repopulate the cache. The corresponding uncached post-update lookup
+averaged 8.932 ms.
+
+Cache coordination (100 measured purchases per mode)
+Mode       Invalidation   Completion   Combined   Combined P95   Purchase share
+Disabled       1.734         2.045       3.779        5.739           3.32%
+Enabled        1.667         1.699       3.366        4.725           3.36%
+
+The combined duration measures the two catalog-to-frontend REST calls.
+It is not an isolated causal estimate of the cost of enabling consistency;
+coordination remained active in both configurations.
+
+Correctness
+All 2,500 measured requests returned the expected successful HTTP status.
+The enabled run recorded 1,050 hits, 50 misses and 150 bypasses.
+The full enabled execution (including unmeasured requests) reported
+1,165 hits and 168 misses, an 87.40% overall hit rate.
+Both configurations reported 161 invalidations and no pending writes.
+The separately recorded database checks confirmed quantity 150, price 45,
+120 unique order IDs per order replica, no duplicate IDs, and identical
+catalog and order replica file pairs within each run.
+
+Independent CSV validation
+All ten latency summary rows were recalculated from the 2,500 raw records,
+including mean, median, nearest-rank P95, minimum, maximum, cache outcomes
+and backend forwarding counts. All matched the supplied summary to its
+stored precision. All 200 coordination samples and both summary rows
+were checked; the recalculated values agree at the reported precision.
+
+Limitations
+One run per configuration, fixed execution order, one physical host,
+sequential latency workloads and a small fully warmed seven-book catalog
+limit generalization. The benchmark excludes crash recovery and does not
+establish production-level throughput, availability or fault tolerance.
+Repeated alternating runs would strengthen the performance comparison.
