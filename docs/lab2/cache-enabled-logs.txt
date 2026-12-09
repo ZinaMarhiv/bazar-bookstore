@@ -1,0 +1,78 @@
+﻿frontend-1  | Frontend service listening on port 3000
+frontend-1  | Catalog replicas: [ 'http://catalog-1:3001', 'http://catalog-2:3001' ]
+frontend-1  | Order replicas: [ 'http://order-1:3002', 'http://order-2:3002' ]
+frontend-1  | Cache enabled: true
+frontend-1  | [Cache MISS] Book 5
+frontend-1  | [Load Balancer] GET /info/5 -> http://catalog-1:3001
+frontend-1  | [Cache STORE] Book 5
+frontend-1  | [Cache HIT] Book 5
+frontend-1  | [Cache HIT] Book 5
+frontend-1  | [Cache MISS] Book 6
+frontend-1  | [Load Balancer] GET /info/6 -> http://catalog-2:3001
+frontend-1  | [Cache STORE] Book 6
+frontend-1  | [Cache HIT] Book 6
+frontend-1  | [Cache MISS] Book 7
+frontend-1  | [Load Balancer] GET /info/7 -> http://catalog-1:3001
+frontend-1  | [Cache STORE] Book 7
+frontend-1  | [Cache HIT] Book 5
+frontend-1  | [Cache HIT] Book 7
+frontend-1  | [Cache MISS] Book 999
+frontend-1  | [Load Balancer] GET /info/999 -> http://catalog-2:3001
+frontend-1  | [Cache MISS] Book 999
+frontend-1  | [Load Balancer] GET /info/999 -> http://catalog-1:3001
+frontend-1  | [Load Balancer] GET /search/distributed%20systems -> http://catalog-2:3001
+frontend-1  | Search response: [
+frontend-1  |   {
+frontend-1  |     id: 1,
+frontend-1  |     title: 'How to get a good grade in DOS in 40 minutes a day.'
+frontend-1  |   },
+frontend-1  |   { id: 2, title: 'RPCs for Noobs.' },
+frontend-1  |   { id: 5, title: 'How to finish Project 3 on time' }
+frontend-1  | ]
+frontend-1  | [Load Balancer] GET /search/distributed%20systems -> http://catalog-1:3001
+frontend-1  | Search response: [
+frontend-1  |   {
+frontend-1  |     id: 1,
+frontend-1  |     title: 'How to get a good grade in DOS in 40 minutes a day.'
+frontend-1  |   },
+frontend-1  |   { id: 2, title: 'RPCs for Noobs.' },
+frontend-1  |   { id: 5, title: 'How to finish Project 3 on time' }
+frontend-1  | ]
+frontend-1  | [Load Balancer] GET /search/distributed%20systems -> http://catalog-2:3001
+frontend-1  | Search response: [
+frontend-1  |   {
+frontend-1  |     id: 1,
+frontend-1  |     title: 'How to get a good grade in DOS in 40 minutes a day.'
+frontend-1  |   },
+frontend-1  |   { id: 2, title: 'RPCs for Noobs.' },
+frontend-1  |   { id: 5, title: 'How to finish Project 3 on time' }
+frontend-1  | ]
+frontend-1  | [Load Balancer] GET /search/distributed%20systems -> http://catalog-1:3001
+frontend-1  | Search response: [
+frontend-1  |   {
+frontend-1  |     id: 1,
+frontend-1  |     title: 'How to get a good grade in DOS in 40 minutes a day.'
+frontend-1  |   },
+frontend-1  |   { id: 2, title: 'RPCs for Noobs.' },
+frontend-1  |   { id: 5, title: 'How to finish Project 3 on time' }
+frontend-1  | ]
+frontend-1  | [Cache HIT] Book 5
+frontend-1  | [Cache HIT] Book 5
+frontend-1  | [Cache HIT] Book 5
+frontend-1  | [Cache HIT] Book 5
+frontend-1  | [Cache HIT] Book 5
+frontend-1  | [Cache HIT] Book 5
+frontend-1  | [Cache HIT] Book 5
+frontend-1  | [Cache HIT] Book 5
+frontend-1  | [Cache HIT] Book 5
+frontend-1  | [Cache HIT] Book 5
+frontend-1  | [Cache HIT] Book 5
+frontend-1  | [Cache HIT] Book 5
+frontend-1  | [Cache HIT] Book 5
+frontend-1  | [Cache HIT] Book 5
+frontend-1  | [Cache HIT] Book 5
+frontend-1  | [Cache HIT] Book 5
+frontend-1  | [Cache HIT] Book 5
+frontend-1  | [Cache HIT] Book 5
+frontend-1  | [Cache HIT] Book 5
+frontend-1  | [Cache HIT] Book 5
