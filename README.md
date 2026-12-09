@@ -211,6 +211,118 @@ Reset the runtime databases before repeating the test.
 
 The reset operation discards previous runtime changes.
 
+## Performance evaluation
+
+The performance benchmark compares the replicated bookstore
+with caching enabled and disabled.
+
+Each configuration measures:
+
+- 1,000 information lookup requests.
+- 100 successful purchase requests.
+- 50 repeated lookup requests.
+- 50 inventory updates.
+- 50 post-invalidation lookup requests.
+
+Warm-up and preparation operations are excluded from
+the measured response times.
+
+### Benchmark with caching disabled
+
+```powershell
+docker compose down
+.\scripts\initialize-data.ps1 -Reset
+$env:CACHE_ENABLED = "false"
+docker compose up --build -d
+```
+
+Once the frontend health endpoint is responding:
+
+```powershell
+node scripts/benchmark.mjs disabled
+```
+
+Preserve the coordination measurements before removing
+the containers:
+
+```powershell
+docker compose logs --no-color catalog-1 |
+    Select-String -SimpleMatch "[Cache Coordination]" |
+    Out-File -Encoding utf8 docs/lab2/performance/coordination-disabled-logs.txt
+```
+
+### Benchmark with caching enabled
+
+```powershell
+docker compose down
+.\scripts\initialize-data.ps1 -Reset
+$env:CACHE_ENABLED = "true"
+docker compose up -d
+```
+
+Once the frontend health endpoint is responding:
+
+```powershell
+node scripts/benchmark.mjs enabled
+```
+
+Preserve the coordination measurements:
+
+```powershell
+docker compose logs --no-color catalog-1 |
+    Select-String -SimpleMatch "[Cache Coordination]" |
+    Out-File -Encoding utf8 docs/lab2/performance/coordination-enabled-logs.txt
+```
+
+Both benchmarks modify runtime inventory and order history.
+Reset the runtime databases before repeating either benchmark.
+
+Do not execute unrelated inventory updates or purchases during
+the benchmark.
+
+### Analyze measurements
+
+```powershell
+node scripts/analyze-performance.mjs
+```
+
+### Regenerate performance graphs
+
+Python, pandas and matplotlib are required only for
+graph generation.
+
+```powershell
+python -m pip install pandas matplotlib
+python scripts/plot-performance.py
+```
+
+### Measured performance summary
+
+| Operation | Cache disabled (ms) | Cache enabled (ms) |
+| --- | ---: | ---: |
+| Information query | 8.663 | 1.665 |
+| Purchase | 113.755 | 100.080 |
+| Repeated lookup | 8.498 | 1.964 |
+| Inventory update | 53.175 | 52.738 |
+| Post-invalidation lookup | 8.932 | 9.269 |
+
+The measured warm-cache query workload achieved an
+80.78% average latency reduction and a 5.202x speedup.
+
+All 1,000 measured warm-cache queries were served without
+contacting a catalog replica.
+
+The average combined cache coordination duration was
+3.366 ms with caching enabled.
+
+These results were obtained from one benchmark run per
+configuration on a single physical host using Docker
+containers.
+
+Detailed measurements, analysis and graphs are available
+in `docs/lab2/performance/`.
+
+
 ## Documentation
 
 - `docs/catalog-api.md`: catalog API documentation and validation results.
@@ -251,4 +363,11 @@ The reset operation discards previous runtime changes.
 - `docs/lab2/integration-results.txt`: automated
   integration test results.
 - `docs/lab2/integration-logs.txt`: timestamped
-  service output from integration experiments.  
+  service output from integration experiments.
+- `scripts/benchmark.mjs`: reproducible performance benchmarks.
+- `scripts/analyze-performance.mjs`: statistical analysis
+  of measured response times and coordination overhead.
+- `scripts/plot-performance.py`: performance graph generation.
+- `docs/lab2/performance/`: raw measurements, statistical
+  summaries, database verification, performance interpretation
+  and graphs.
